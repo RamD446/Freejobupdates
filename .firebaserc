@@ -3,6 +3,14 @@
     "default": "allindiajobs-36405",
     "allindiajobs": "allindiajobs-36405"
   },
-  "targets": {},
+  "targets": {
+    "allindiajobs-36405": {
+      "hosting": {
+        "freejobupdates": [
+          "free-job-updates-36405-b7759"
+        ]
+      }
+    }
+  },
   "etags": {}
 }

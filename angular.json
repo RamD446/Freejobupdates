@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "allindiajobs": {
+    "freejobupdates": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -77,10 +77,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "allindiajobs:build:production"
+              "buildTarget": "freejobupdates:build:production"
             },
             "development": {
-              "buildTarget": "allindiajobs:build:development"
+              "buildTarget": "freejobupdates:build:development"
             }
           },
           "defaultConfiguration": "development"

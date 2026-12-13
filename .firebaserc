@@ -1,7 +1,7 @@
 {
   "projects": {
     "default": "allindiajobs-36405",
-    "allindiajobs": "allindiajobs-36405"
+    "freejobupdates": "allindiajobs-36405"
   },
   "targets": {
     "allindiajobs-36405": {

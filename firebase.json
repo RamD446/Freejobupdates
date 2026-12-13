@@ -5,7 +5,7 @@
   },
   "hosting": {
     "target": "freejobupdates",
-    "public": "dist/allindiajobs/browser",
+    "public": "dist/freejobupdates/browser",
     "ignore": [
       "firebase.json",
       "**/.*",

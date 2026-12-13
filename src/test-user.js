@@ -8,7 +8,7 @@ const auth = getAuth();
 // Create a test admin user
 async function createTestUser() {
   try {
-    const userCredential = await createUserWithEmailAndPassword(auth, 'admin@allindianjobs.com', 'admin123456');
+    const userCredential = await createUserWithEmailAndPassword(auth, 'admin@freejobupdates.com', 'admin123456');
     console.log('Test user created successfully:', userCredential.user);
   } catch (error) {
     console.error('Error creating user:', error);

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { browserSessionPersistence, onAuthStateChanged, setPersistence, signInWithEmailAndPassword, signOut, User } from 'firebase/auth';
-import { onValue, push, ref, remove, set } from 'firebase/database';
+import { onValue, push, ref, remove, set, update } from 'firebase/database';
 import * as XLSX from 'xlsx';
 import { auth, db } from '../../../config/firebase.config';
 import { getJobLink, JOB_TYPES, Job, normalizeJobRecord, normalizeJobType } from '../../models/job.model';
@@ -57,7 +57,7 @@ const JOB_ICONS = [
 function emptyDraft(): Job {
   return {
     id: '', title: '', company: '', companyImage: '', jobThumbnailImage: '',
-    jobType: 'Current Openings', status: 'Active', experience: '', totalPosts: null, fullInformationTableFormat: '',
+    jobType: 'Current Openings', location: '', status: 'Active', experience: '', totalPosts: null, fullInformationTableFormat: '',
     fullJobInformation: '', walkInDate: '', walkInEndDate: '', lastDateToApply: '', description: '',
     companyOfficialUrl: '', otherLink: '', applyPdfLink: '', youtubeUrl: '', createdBy: DEFAULT_CREATED_BY, createdDate: ''
   };
@@ -100,6 +100,12 @@ export class LoginComponent implements OnInit, OnDestroy {
   savingCareer = false;
   importingCareers = false;
   pendingDeleteJob: Job | null = null;
+  pendingDeleteAllJobs = false;
+  deletingAllJobs = false;
+  private deleteAllTrigger: HTMLElement | null = null;
+  @ViewChild('deleteAllCancel') set deleteAllCancel(button: ElementRef<HTMLButtonElement> | undefined) {
+    button?.nativeElement.focus();
+  }
   previewJob: Job | null = null;
   previewIndex = 0;
   previewDescription = '';
@@ -127,6 +133,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   shareMessage = '';
   noticeType: 'success' | 'error' | 'info' = 'info';
   jobTypes = JOB_TYPES;
+  readonly currentOpeningLocations = ['All India', 'Andhra Pradesh', 'Telangana'];
+  readonly walkInLocations = ['Hyderabad', 'Visakhapatnam', 'Bengaluru'];
   jobIcons = JOB_ICONS;
   private stopAuth: (() => void) | null = null;
   private stopJobs: (() => void) | null = null;
@@ -148,6 +156,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loadPrompts();
       }
       else {
+        this.pendingDeleteAllJobs = false;
         this.thumbnailLoading = false;
         this.closeImagePreview();
         this.stopJobs?.();
@@ -248,7 +257,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     const fields: Array<[string, string | number | null | undefined]> = [
       ['Job ID', job.id], ['Job title', job.title], ['Company', job.company],
       ['Company image URL', job.companyImage], ['Job thumbnail image', job.jobThumbnailImage], ['Job icon', job.jobIcon],
-      ['Job type', job.jobType], ['Job status', job.status], ['Experience', job.experience],
+      ['Job type', job.jobType], ['Job location', job.location], ['Job status', job.status], ['Experience', job.experience],
       ['Total Posts', job.totalPosts], ['Walk-in date', job.walkInDate],
       ['Walk-in end date', job.walkInEndDate], ['Last date to apply', job.lastDateToApply],
       ['Description', job.description], ['Job information rows', job.fullInformationTableFormat],
@@ -673,6 +682,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.dismissNotice();
   }
 
+  get jobLocationOptions(): readonly string[] {
+    if (this.draft.jobType === 'Current Openings') return this.currentOpeningLocations;
+    if (this.draft.jobType === 'Recent Walk-ins') return this.walkInLocations;
+    return [];
+  }
+
+  onJobTypeChange(): void {
+    if (this.draft.location && !this.jobLocationOptions.includes(this.draft.location)) this.draft.location = '';
+  }
+
   startEdit(job: Job): void {
     this.thumbnailLoading = false;
     const editableJob = normalizeJobRecord(job.id, job);
@@ -712,6 +731,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   onEscape(): void {
     if (this.previewJob) this.closeImagePreview();
     else if (this.viewedPrompt) this.closePromptView();
+    else if (this.pendingDeleteAllJobs) this.cancelDeleteAllJobs();
     else if (this.pendingDeleteJob) this.cancelDelete();
     else if (this.careerFormOpen) this.closeCareerForm();
     else if (this.promptFormOpen) this.closePromptForm();
@@ -799,6 +819,37 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.pendingDeleteJob = job;
   }
 
+  requestDeleteAllJobs(event?: Event): void {
+    if (this.isLoading || this.deletingAllJobs || this.saving || this.importing || !this.jobs.length) return;
+    this.dismissNotice();
+    this.deleteAllTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.pendingDeleteAllJobs = true;
+  }
+
+  cancelDeleteAllJobs(): void {
+    if (this.deletingAllJobs) return;
+    this.pendingDeleteAllJobs = false;
+    this.deleteAllTrigger?.focus();
+    this.deleteAllTrigger = null;
+  }
+
+  async confirmDeleteAllJobs(): Promise<void> {
+    if (!this.pendingDeleteAllJobs || this.deletingAllJobs) return;
+    this.deletingAllJobs = true;
+    this.showNotice('Deleting all jobs...', 'info', false);
+    try {
+      await update(ref(db), { jobs: null, topJobs: null });
+      this.pendingDeleteAllJobs = false;
+      this.deleteAllTrigger = null;
+      this.showNotice('All jobs deleted.', 'success');
+    } catch {
+      this.showNotice('Unable to delete all jobs. Check database permissions.', 'error');
+    } finally {
+      this.deletingAllJobs = false;
+      this.cdr.detectChanges();
+    }
+  }
+
   cancelDelete(): void {
     if (this.deleting) return;
     this.pendingDeleteJob = null;
@@ -835,7 +886,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       maxThumbnailChunks = Math.max(maxThumbnailChunks, chunks.length);
       return {
         'Job title': job.title || '', Company: job.company || '',
-        'Job type': jobType, 'Job status': job.status || 'Active', 'Last date to apply': jobType === 'Current Openings' ? job.lastDateToApply || '' : '',
+        'Job type': jobType, 'Job location': job.location || '', 'Job status': job.status || 'Active', 'Last date to apply': jobType === 'Current Openings' ? job.lastDateToApply || '' : '',
         'Total posts': job.totalPosts || '',
         'Walk-in date': jobType === 'Recent Walk-ins' ? job.walkInDate || '' : '',
         'Walk-in end date': jobType === 'Recent Walk-ins' ? job.walkInEndDate || '' : '',
@@ -848,7 +899,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows, { header: [
-      'Job title', 'Company', 'Job type', 'Job status', 'Last date to apply',
+      'Job title', 'Company', 'Job type', 'Job location', 'Job status', 'Last date to apply',
       'Walk-in date', 'Walk-in end date', 'Experience type', 'Company image URL', ...Array.from({ length: maxThumbnailChunks }, (_, index) => thumbnailColumn(index)), 'Official URL', 'Apply URL',
       'PDF URL', 'YouTube URL', 'Created by', 'Total posts', 'Job icon', 'Description', 'Job information rows',
       'Full notification'
@@ -906,7 +957,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           youtubeUrl,
           title, company, companyImage: this.excelValue(row, ['Company image URL', 'CompanyImageHtml', 'CompanyImage']),
           jobThumbnailImage,
-          jobIcon: this.excelValue(row, ['Job icon', 'JobIcon']), jobType, status: status === 'inactive' ? 'Inactive' : 'Active',
+          jobIcon: this.excelValue(row, ['Job icon', 'JobIcon']), jobType, location: this.excelValue(row, ['Job location', 'Location']).trim(), status: status === 'inactive' ? 'Inactive' : 'Active',
           totalPosts: Number.isInteger(totalPosts) && totalPosts > 0 ? totalPosts : null,
           experience: this.excelValue(row, ['Experience type', 'Experience']), description: this.excelValue(row, ['Description', 'JobDescription']),
           companyOfficialUrl: this.excelValue(row, ['Official URL', 'Company Official URL', 'CompanyOfficialURL']),

@@ -14,7 +14,7 @@ Once the server is running, open your browser and navigate to `http://localhost:
 
 The website branding is "Free Job Updates". Homepage SEO metadata, social
 sharing metadata, canonical URL, and website structured data use
-`https://www.freejobupdates.com/`; the structured search URL uses the homepage
+`https://freejobupdates.com/`; the structured search URL uses the homepage
 `q` query parameter.
 
 Job type filters use `/jobcategories/<category>` URLs. The six job types are
@@ -48,6 +48,8 @@ The fixed mobile navigation includes a Job alerts link to the WhatsApp channel.
 
 The publisher dashboard shows 50 published jobs per page, with Previous/Next
 controls, a View link to each job's details, and Copy job and Share actions.
+Delete all jobs requires confirmation and permanently removes every job, including
+filtered-out jobs, and clears the Top 6 selection.
 The Prompts tab lets publishers create, view, edit, delete, and copy plain-text prompt
 descriptions. Prompts are stored in the `prompts` database collection; like
 other data under the current database rules, they are publicly readable.
@@ -71,6 +73,9 @@ listings, sidebars, category searches, and Top 6 cards. Spreadsheet import and
 export support the Job status column; an empty status defaults to Active.
 The job editor uses a single Job type field with the six options above; Sector
 and private hiring type are not part of job records or spreadsheet exports.
+Job location is optional for Current Openings (All India, Andhra Pradesh, Telangana)
+and Recent Walk-ins (Hyderabad, Visakhapatnam, Bengaluru). Job spreadsheets
+include a Job location column.
 Legacy job records and spreadsheet columns are normalized when loaded/imported.
 Career Links retain their separate Sector field. Telugu full notifications are
 not edited, imported, exported, or displayed.

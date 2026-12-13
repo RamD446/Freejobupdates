@@ -53,7 +53,7 @@ export class InfoPageComponent implements OnInit {
       content: `
         <p>For questions, corrections, or business inquiries, please reach out through the contact details below.</p>
         <p><strong>Email:</strong> <a href="mailto:Ramana9000r@gmail.com">Ramana9000r@gmail.com</a></p>
-        <p><strong>Website:</strong> <a href="https://www.freejobupdates.com">https://www.freejobupdates.com</a></p>
+        <p><strong>Website:</strong> <a href="https://freejobupdates.com/">https://freejobupdates.com/</a></p>
         <p>Our team usually responds within 24 to 48 hours.</p>
       `
     },
@@ -100,7 +100,7 @@ export class InfoPageComponent implements OnInit {
     'terms-and-conditions': {
       title: 'Terms and Conditions',
       content: `
-        <p>By accessing <a href="https://www.freejobupdates.com">https://www.freejobupdates.com</a>, you agree to the following terms:</p>
+        <p>By accessing <a href="https://freejobupdates.com/">https://freejobupdates.com/</a>, you agree to the following terms:</p>
         <ul>
           <li>Use this website for lawful purposes only.</li>
           <li>Do not misuse job information for fraudulent or misleading activity.</li>

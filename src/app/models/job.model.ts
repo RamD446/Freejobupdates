@@ -18,6 +18,7 @@ export interface Job {
   jobThumbnailImage?: string;
   jobIcon?: string;
   jobType?: JobType;
+  location?: string;
   status?: JobStatus;
   experience?: string;
   totalPosts?: number | null;

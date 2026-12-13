@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://allindiajobs.com/sitemap.xml
+Sitemap: https://freejobupdates.com/sitemap.xml

@@ -14,7 +14,7 @@ describe('Header category menu', () => {
       imports: [HeaderComponent],
       providers: [provideRouter([
         { path: '', component: CategoryPage },
-        { path: 'last-notification', component: CategoryPage },
+        { path: 'latest-notifications', component: CategoryPage },
         { path: 'jobcategories/:category', component: CategoryPage }
       ])]
     }).compileComponents();
@@ -61,7 +61,7 @@ describe('Header category menu', () => {
     expect([...element.querySelectorAll('#job-type-menu a')].map((link) => ({
       text: link.textContent?.trim(), href: link.getAttribute('href')
     }))).toEqual([
-      { text: 'Current Openings', href: '/last-notification' },
+      { text: 'Current Openings', href: '/latest-notifications' },
       { text: 'Upcoming Jobs', href: '/jobcategories/upcoming-jobs' },
       { text: 'Career', href: '/jobcategories/career' },
       { text: 'Syllabus', href: '/jobcategories/syllabus' },

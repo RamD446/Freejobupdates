@@ -37,9 +37,12 @@ export interface Job {
   updatedDate?: string;
 }
 
+export function getJobSlug(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'job';
+}
+
 export function getJobLink(job: Job): string[] {
-  const title = (job.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'job';
-  return ['/job', job.id, title];
+  return ['/article', getJobSlug(job.title || '')];
 }
 
 export const DEFAULT_JOB_CATEGORIES = JOB_TYPES;
@@ -72,7 +75,7 @@ export function getCategoryRouteSlug(category: string): string {
 }
 
 export function getCategoryRouteCommands(category: string): string[] {
-  if (category === 'Current Openings') return ['/last-notification'];
+  if (category === 'Current Openings') return ['/latest-notifications'];
   return ['/', CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug(category)];
 }
 

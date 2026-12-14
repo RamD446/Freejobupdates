@@ -15,7 +15,6 @@
 
       <section class="detail-section" *ngIf="descriptionText as description"><p class="rich-text job-description">{{ description }}</p></section>
       <section class="detail-section" *ngIf="detailRows.length"><table class="info-table job-glance-table" aria-label="Job information"><colgroup><col class="job-label-column"><col></colgroup><thead><tr><th colspan="2" scope="colgroup">JOB OVERVIEW</th></tr></thead><tbody><tr *ngFor="let row of detailRows"><th scope="row">{{ row[0] }}</th><td>{{ row[1] }}</td></tr></tbody></table></section>
-      <h2 class="notification-heading" *ngIf="readAlsoJob as latestJob"><a [routerLink]="jobLink(latestJob)"><span class="read-also-title">{{ latestJob.title }}</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></h2>
       <section class="detail-section" *ngIf="hasFullJobInformation">
         <div class="detail-information-heading">
           <h2>Full job information</h2>
@@ -46,11 +45,7 @@
         <iframe *ngIf="videoUrl as video; else invalidVideo" class="job-video" [src]="video" [title]="'Video: ' + currentJob.title" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         <ng-template #invalidVideo><p role="status">This job's video link is invalid. Please contact the publisher.</p></ng-template>
       </section>
-      <section class="detail-section popular-companies" *ngIf="popularCompanies.length"><p class="eyebrow">EXPLORE EMPLOYERS</p><h2>Popular companies</h2><div class="company-chips"><button *ngFor="let company of popularCompanies" class="company-chip" type="button" (click)="filterByCompany(company)">{{ company }}</button></div></section>
-
     </article>
-
-    <app-job-sidebar [jobs]="sidebarJobs"></app-job-sidebar>
   </div>
 </main>
 

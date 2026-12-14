@@ -18,8 +18,8 @@ sharing metadata, canonical URL, and website structured data use
 `q` query parameter.
 
 Job type filters use `/jobcategories/<category>` URLs, except Current Openings,
-which uses `/last-notification`. The legacy `/jobcategories/current-openings`
-URL remains supported. The six job types are Current Openings, Upcoming Jobs,
+which uses `/latest-notifications`. The legacy `/last-notification` and
+`/jobcategories/current-openings` URLs remain supported. The six job types are Current Openings, Upcoming Jobs,
 Career, Syllabus, Results, and Recent Walk-ins.
 Searches use the `q` query parameter and can be combined with a category. The
 main job card labels the current category or search results and shows job
@@ -34,8 +34,9 @@ when the visitor prefers reduced motion.
 The sidebar lists up to 10 active jobs with an application deadline or walk-in
 end date (or single walk-in date) in the next seven calendar days, including
 today, ordered by nearest deadline in the visitor's local time zone.
-The job-details sidebar also shows Recent Walk-ins and Expiring Soon cards
-using the same active-job and date rules.
+Job details use `/article/<job-title>?id=<job-id>` URLs and fetch the selected
+job by ID. They show no related-job recommendations or sidebar. Existing
+ID-based job URLs remain supported.
 
 The header menu and footer Quick links show All latest notifications, an
 expandable Job types group with the six options, and an expandable Fresher &

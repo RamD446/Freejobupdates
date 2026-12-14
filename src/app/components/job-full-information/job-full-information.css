@@ -8,7 +8,7 @@
 .breadcrumbs a { color: #fff; text-decoration: none; }
 .breadcrumbs a:hover { text-decoration: underline; }
 .breadcrumb-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.detail-grid { align-items: start; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 300px; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .detail-main { background: #fff; border: 1px solid #e1e8f4; border-radius: 0; box-shadow: 0 12px 32px rgba(34, 55, 102, .07); min-width: 0; }
 .detail-main { overflow: hidden; padding: 18px; }
 
@@ -50,29 +50,13 @@
 .publication-card { margin: 12px 0; }
 .job-video { aspect-ratio: 16 / 9; border: 0; border-radius: 12px; display: block; margin-top: 10px; width: 100%; }
 
-.notification-heading { margin: 14px 0 0; }
-.notification-heading a { align-items: center; background: #6042bd; border: 1px solid #6042bd; border-radius: 0; display: grid; gap: 4px 10px; grid-template-columns: minmax(0, 1fr) 36px; padding: 10px 12px; text-decoration: none; }
-.read-also-title { color: #bfdbfe; font-size: 15px; font-weight: 700; grid-column: 1; line-height: 1.45; overflow-wrap: anywhere; }
-.notification-heading a > i { align-items: center; background: #e5dfff; border-radius: 50%; color: #6042bd; display: flex; grid-column: 2; grid-row: 1; height: 36px; justify-content: center; width: 36px; }
-.notification-heading a:hover { background: #4e329f; }
-.popular-companies { padding: 10px 0; }
-.popular-companies .eyebrow { font-size: 10px; margin-bottom: 4px; }
-.popular-companies h2 { font-size: 16px; }
-.company-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-.company-chip { background: #f0f4ff; border: 1px solid #dce5fa; border-radius: 0; color: #304b9e; cursor: pointer; font: inherit; font-size: 11px; font-weight: 650; min-height: 32px; padding: 4px 8px; }
-.company-chip:hover { background: #dfe8ff; }
-
 .primary-link { color: #3159bc; font-size: 14px; font-weight: 700; text-decoration: none; }
 .detail-state { align-items: flex-start; display: flex; flex-direction: column; justify-content: center; margin: 0 auto; min-height: 55vh; max-width: 650px; padding: 50px 28px; }
 .detail-state h1 { font-size: 32px; font-weight: 750; margin: 0 0 18px; }
 
 .detail-wrap :is(a, button):focus-visible, .detail-state a:focus-visible { outline: 3px solid #7054d6; outline-offset: 3px; }
 
-@media (min-width: 701px) {
-  .detail-actions-card { margin-left: auto; }
-}
 @media (max-width: 900px) {
-  .detail-grid { grid-template-columns: minmax(0, 1fr) 260px; }
   .detail-cards { flex-direction: column; }
 }
 @media (max-width: 700px) {
@@ -88,7 +72,5 @@
   .breadcrumbs > :not(.breadcrumb-title) { flex-shrink: 0; }
   .breadcrumbs > :nth-child(3) { max-width: 35%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .breadcrumb-title { flex: 1 1 auto; min-width: 0; }
-  .company-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .company-chip { min-width: 0; overflow-wrap: anywhere; }
   .info-table th, .info-table td { font-size: 13px; padding: 8px; }
 }

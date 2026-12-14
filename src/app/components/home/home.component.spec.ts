@@ -83,6 +83,7 @@ describe('Home category routes', () => {
   it('loads categories from their URL and retains old query filter links', async () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, expectedIds] of [
+      ['/latest-notifications', ['current']],
       ['/last-notification', ['current']],
       ['/jobcategories/current-openings', ['current']],
       ['/jobcategories/recent-walk-ins', ['walk-in']],
@@ -102,7 +103,7 @@ describe('Home category routes', () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, heading] of [
       ['/', 'All jobs'],
-      ['/last-notification', 'Current Openings'],
+      ['/latest-notifications', 'Current Openings'],
       ['/jobcategories/current-openings', 'Current Openings'],
       ['/?q=Analyst', 'Search results']
     ] as const) {
@@ -112,7 +113,7 @@ describe('Home category routes', () => {
       harness.detectChanges();
       const section = harness.routeNativeElement?.querySelector('.job-listings-card');
       expect(harness.routeNativeElement?.querySelector('.home-page')?.classList.contains('home-root'))
-        .toBe(url !== '/last-notification' && !url.startsWith('/jobcategories/'));
+        .toBe(url !== '/latest-notifications' && !url.startsWith('/jobcategories/'));
       expect(section?.getAttribute('aria-labelledby')).toBe('job-listings-heading');
       expect(section?.querySelector(':scope > header h2')?.textContent?.trim()).toBe(heading);
       expect(section?.querySelector(':scope > .job-listings-body .job-card-list')).not.toBeNull();
@@ -145,8 +146,8 @@ describe('Home category routes', () => {
     const component = await harness.navigateByUrl('/?q=Analyst', HomeComponent);
     component.selectFilter('Current Openings');
     await harness.fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/last-notification?q=Analyst');
-    const filtered = await harness.navigateByUrl('/last-notification?q=Analyst', HomeComponent);
+    expect(TestBed.inject(Router).url).toBe('/latest-notifications?q=Analyst');
+    const filtered = await harness.navigateByUrl('/latest-notifications?q=Analyst', HomeComponent);
     expect(filtered.filter).toBe('Current Openings');
     expect(filtered.appliedQuery).toBe('Analyst');
     filtered.selectFilter('All jobs');
@@ -154,11 +155,19 @@ describe('Home category routes', () => {
     expect(TestBed.inject(Router).url).toBe('/?q=Analyst');
   });
 
+  it('redirects the old notifications URL while preserving search', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/last-notification?q=Analyst', HomeComponent);
+    expect(TestBed.inject(Router).url).toBe('/latest-notifications?q=Analyst');
+    expect(component.filter).toBe('Current Openings');
+    expect(component.appliedQuery).toBe('Analyst');
+  });
+
   it('shows Top 6 only on the unfiltered home page and hides them for category or search', async () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, visible] of [
       ['/', true],
-      ['/last-notification', false],
+      ['/latest-notifications', false],
       ['/jobcategories/recent-walk-ins', false],
       ['/?q=Bank', false],
       ['/?category=government', false],
@@ -210,7 +219,7 @@ describe('Home category routes', () => {
     const element: HTMLElement = harness.routeNativeElement!;
     expect(element.querySelector('.job-card-list')?.getAttribute('aria-label')).toBe('Job listings');
     expect(element.querySelector('.job-card-link')?.getAttribute('href'))
-      .toBe('/job/current/analyst');
+      .toBe('/article/analyst?id=current');
     const row = element.querySelector('.job-card')!;
     expect(row.querySelector('.job-card-title')?.textContent?.trim()).toBe(currentJob.title);
     expect(row.querySelector('small')?.textContent?.trim())
@@ -323,7 +332,7 @@ describe('Home category routes', () => {
     const card = harness.routeNativeElement?.querySelector('#expiring-jobs');
     expect(card?.parentElement?.firstElementChild).toBe(card);
     expect(card?.querySelectorAll('.sidebar-job')).toHaveLength(10);
-    expect(card?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/job/closing-1/closing-1');
+    expect(card?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/article/closing-1?id=closing-1');
     expect(card?.querySelector('.sidebar-job .closing-date')?.textContent).toContain('Closes:');
 
     component.jobs = [
@@ -353,7 +362,7 @@ describe('Home category routes', () => {
       const title = (card.querySelector('.top-job-title-prefix')?.textContent || '')
         + (card.querySelector('.top-job-title-last-word')?.textContent || '');
       expect(title.trim()).toBe(`Featured job ${index + 1}`);
-      expect(card.getAttribute('href')).toBe(`/job/featured-${index + 1}/featured-job-${index + 1}`);
+      expect(card.getAttribute('href')).toBe(`/article/featured-job-${index + 1}?id=featured-${index + 1}`);
     });
     expect(cards.map((card) => card.querySelector('.job-post-count')?.textContent?.trim()))
       .toEqual(['200 Posts', '1 Post', undefined, undefined, '50 Posts', '1000 Posts']);

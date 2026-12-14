@@ -13,6 +13,7 @@ describe('Footer navigation', () => {
       imports: [FooterComponent],
       providers: [provideRouter([
         { path: '', component: FooterDestination },
+        { path: 'latest-notifications', component: FooterDestination },
         { path: 'jobcategories/:category', component: FooterDestination },
         { path: 'official-career-links', component: FooterDestination },
         { path: 'login', component: FooterDestination }

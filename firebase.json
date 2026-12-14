@@ -31,6 +31,15 @@
         ]
       },
       {
+        "source": "/latest-notifications",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "/jobcategories/**",
         "headers": [
           {
@@ -50,6 +59,15 @@
       },
       {
         "source": "/job-details/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/article/**",
         "headers": [
           {
             "key": "Cache-Control",

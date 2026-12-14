@@ -6,7 +6,7 @@ const job: Job = {
   id: 'bank-job', title: 'Bank analyst', company: 'Bank', description: '',
   createdDate: '2026-11-17', lastDateToApply: '2026-12-01', walkInDate: '2026-11-25'
 };
-const url = 'https://example.test/job/bank-job/bank-analyst';
+const url = 'https://example.test/article/bank-analyst?id=bank-job';
 const expectedMessage = [
   '\u{1F4BC} Bank analyst',
   `Link: ${url}`,

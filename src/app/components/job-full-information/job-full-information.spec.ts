@@ -27,30 +27,23 @@ describe('Job detail video', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('shows up to 10 randomly selected unique recent companies without reshuffling on render', () => {
+  it('loads the selected article job directly by ID', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    vi.spyOn(Math, 'random').mockReturnValue(0);
     component['loadJob']('current');
-    component.job = { id: 'current', title: 'Current', company: 'Bank', description: '', createdDate: '' };
-    component.loading = false;
-    const records: Record<string, object> = {};
-    for (let index = 0; index < 15; index++) {
-      records[`job-${index}`] = { title: `Job ${index}`, company: `Company ${index}`, description: '', createdDate: '' };
-    }
-    listeners.get('jobs')!({ val: () => records, exists: () => true });
+    listeners.get('jobs/current')!({
+      val: () => ({ title: 'Current Role', description: 'Role details', createdDate: '' }),
+      exists: () => true
+    });
     fixture.detectChanges();
-    const selected = [...component.popularCompanies];
-    expect(selected).toHaveLength(10);
-    expect(new Set(selected).size).toBe(10);
-    expect(selected[0]).toBe('Company 1');
-    expect(fixture.nativeElement.querySelectorAll('.company-chip')).toHaveLength(10);
-    fixture.detectChanges();
-    expect(component.popularCompanies).toEqual(selected);
-
-    listeners.get('jobs')!({ val: () => ({ a: records['job-0'], b: records['job-0'], c: records['job-1'] }), exists: () => true });
-    expect(component.popularCompanies).toHaveLength(2);
+    expect(component.job?.id).toBe('current');
+    expect(listeners.has('jobs')).toBe(false);
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Current Role');
+    expect(fixture.nativeElement.textContent).toContain('Role details');
+    expect(fixture.nativeElement.querySelector('app-job-sidebar')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.notification-heading')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.popular-companies')).toBeNull();
   });
 
   it('shows publication details after important links rather than in the header', () => {
@@ -90,47 +83,6 @@ describe('Job detail video', () => {
     fixture.detectChanges();
     expect(facts.textContent).not.toContain('Published by');
     expect(facts.textContent).toContain('6 December 2026');
-  });
-
-  it('shows active walk-ins and upcoming deadlines from all jobs in separate sidebar cards', () => {
-    const fixture = TestBed.createComponent(JobFullInformation);
-    const component = fixture.componentInstance;
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    component['loadJob']('current');
-    component.job = { id: 'current', title: 'Current', company: 'Bank', description: '', createdDate: '' };
-    component.loading = false;
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const records: Record<string, object> = {};
-    for (let index = 0; index < 25; index++) {
-      records[`new-${index}`] = { title: `New ${index}`, company: 'Bank', description: '', createdDate: '2099-01-01', jobType: 'Career' };
-    }
-    records['walk-in'] = { title: 'Walk-in', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Recent Walk-ins', walkInDate: today };
-    records['inactive'] = { title: 'Inactive', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Recent Walk-ins', walkInDate: today, status: 'Inactive' };
-    records['government'] = { title: 'Government job', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Current Openings' };
-    records['inactive-government'] = { title: 'Inactive government', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Current Openings', status: 'Inactive' };
-    listeners.get('jobs')!({ val: () => records, exists: () => true });
-    fixture.detectChanges();
-
-    const sidebar = fixture.nativeElement.querySelector('.jobs-sidebar') as HTMLElement;
-    const walkIns = sidebar.querySelector('#walk-ins');
-    const expiring = sidebar.querySelector('#expiring-jobs');
-    const government = sidebar.querySelector('#current-openings');
-    expect(sidebar.firstElementChild).toBe(expiring);
-    expect(expiring?.nextElementSibling).toBe(walkIns);
-    expect(walkIns?.nextElementSibling).toBe(government);
-    expect(government?.querySelectorAll('.sidebar-job')).toHaveLength(1);
-    expect(government?.querySelector('.sidebar-job strong')?.textContent).toBe('Government job');
-    expect(walkIns?.querySelectorAll('.sidebar-job')).toHaveLength(1);
-    expect(walkIns?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/job/walk-in/walk-in');
-    expect(walkIns?.querySelector('footer a')?.getAttribute('href')).toBe('/jobcategories/recent-walk-ins');
-    expect(expiring?.querySelectorAll('.sidebar-job')).toHaveLength(1);
-    expect(expiring?.querySelector('.closing-date')?.textContent).toContain('Closes:');
-    expect(sidebar.textContent).not.toContain('Inactive');
-    component.sidebarJobs = [];
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    expect(sidebar.querySelector('#walk-ins .sidebar-empty')?.textContent).toContain('No recent walk-ins');
   });
 
   it('shows the job title without a company image or job icon in the header', () => {
@@ -191,32 +143,22 @@ describe('Job detail video', () => {
     expect(element.textContent).not.toContain('JOB GLANCE');
   });
 
-  it('omits comments and recent-opening Apply links', () => {
+  it('does not render other jobs or recommendations', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
     component.loading = false;
     component.job = {
       id: 'current', title: 'Current job', company: 'Bank', description: '', createdDate: ''
     };
-    component.recentJobs = [{
-      id: 'recent', title: 'Recent opening', company: 'Bank', description: '', createdDate: '',
-      jobType: 'Current Openings', otherLink: 'https://bank.test/apply'
-    }];
-    component.sidebarJobs = component.recentJobs;
     fixture.detectChanges();
 
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('.comments-section')).toBeNull();
-    expect(element.textContent).not.toContain('JOIN THE CONVERSATION');
-    expect(element.textContent).not.toContain('KEEP EXPLORING');
-    expect(element.querySelector('#current-openings h2')?.textContent).toBe('Recent government jobs');
-    expect(element.querySelector('#current-openings .sidebar-job')?.textContent).toContain('Recent opening');
-    expect(element.querySelector('#current-openings .sidebar-job')?.getAttribute('href')).toBe('/job/recent/recent-opening');
-    expect(element.querySelector('#current-openings footer .side-link')?.getAttribute('href')).toBe('/last-notification');
-    expect(element.querySelector('.related-apply-link')).toBeNull();
+    expect(element.querySelector('.jobs-sidebar')).toBeNull();
+    expect(element.querySelector('.notification-heading')).toBeNull();
+    expect(element.querySelector('.popular-companies')).toBeNull();
   });
 
-  it('links to the latest other job above the full information when available', () => {
+  it('shows the full information without inserting links to other jobs', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
     component.loading = false;
@@ -226,29 +168,9 @@ describe('Job detail video', () => {
     };
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('.detail-information-heading h2')?.textContent).toBe('Full job information');
     expect(element.querySelector('.notification-heading')).toBeNull();
-
-    component.recentJobs = [
-      { id: 'current', title: 'Current job', company: 'Bank', description: '', createdDate: '' },
-      { id: 'duplicate', title: '  CURRENT JOB  ', company: 'Bank', description: '', createdDate: '' },
-      { id: 'latest', title: 'Latest opening', company: 'Bank', description: '', createdDate: '' },
-      { id: 'older', title: 'Older opening', company: 'Bank', description: '', createdDate: '' }
-    ];
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    const heading = element.querySelector('.notification-heading');
-    expect(heading?.querySelector('.read-also-label')).toBeNull();
-    expect(heading?.querySelector('.read-also-title')?.textContent?.trim()).toBe('Latest opening');
-    expect(heading?.querySelector('a')?.getAttribute('href')).toBe('/job/latest/latest-opening');
-    expect(heading?.nextElementSibling?.querySelector('.detail-information-heading h2')?.textContent).toBe('Full job information');
-    component.job.fullJobInformation = '';
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    expect(element.querySelector('.notification-heading .read-also-title')?.textContent).toBe('Latest opening');
-    component.recentJobs = component.recentJobs.slice(0, 2);
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    expect(element.querySelector('.notification-heading')).toBeNull();
+    expect(element.querySelector('.jobs-sidebar')).toBeNull();
   });
 
   it('renders formatted full job information', () => {

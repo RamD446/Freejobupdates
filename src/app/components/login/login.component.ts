@@ -247,7 +247,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   async shareJob(job: Job): Promise<void> {
     this.shareMessage = '';
-    const path = this.router.serializeUrl(this.router.createUrlTree(this.jobLink(job)));
+    const path = this.router.serializeUrl(this.router.createUrlTree(this.jobLink(job), { queryParams: { id: job.id } }));
     this.shareMessage = await shareJobMessage(job, new URL(path, window.location.origin).href);
     this.cdr.markForCheck();
   }

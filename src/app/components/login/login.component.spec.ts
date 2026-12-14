@@ -38,7 +38,7 @@ describe('LoginComponent job editor', () => {
     vi.spyOn(LoginComponent.prototype, 'ngOnInit').mockImplementation(() => {});
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
-      providers: [provideRouter([{ path: 'job/:id/:title', component: JobDetailsDestination }])]
+      providers: [provideRouter([{ path: 'article/:title', component: JobDetailsDestination }])]
     }).compileComponents();
   });
 
@@ -215,12 +215,12 @@ describe('LoginComponent job editor', () => {
     fixture.detectChanges();
 
     const links = fixture.nativeElement.querySelectorAll('.admin-job-row .admin-job-actions a') as NodeListOf<HTMLAnchorElement>;
-    expect(links[0].getAttribute('href')).toBe('/job/job-1/role-1');
-    expect(links[1].getAttribute('href')).toBe('/job/job-2/developer-analyst');
+    expect(links[0].getAttribute('href')).toBe('/article/role-1?id=job-1');
+    expect(links[1].getAttribute('href')).toBe('/article/developer-analyst?id=job-2');
     expect(links[1].getAttribute('aria-label')).toBe('View Developer & Analyst');
     links[1].click();
     await fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/job/job-2/developer-analyst');
+    expect(TestBed.inject(Router).url).toBe('/article/developer-analyst?id=job-2');
   });
 
   it('provides a navigable View link when a title has no Latin letters', async () => {
@@ -228,7 +228,7 @@ describe('LoginComponent job editor', () => {
     fixture.componentInstance.jobs[0].title = '!!!';
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.admin-job-actions a')?.getAttribute('href')).toBe('/job/job-1/job');
+    expect(fixture.nativeElement.querySelector('.admin-job-actions a')?.getAttribute('href')).toBe('/article/job?id=job-1');
   });
 
   it('previews the thumbnail, job details, description and groups of four information rows', async () => {
@@ -457,7 +457,7 @@ describe('LoginComponent job editor', () => {
 
     const message = writeText.mock.calls[0][0] as string;
     expect(message).toContain('Role 2');
-    expect(message).toContain(new URL('/job/job-2/role-2', window.location.origin).href);
+    expect(message).toContain(new URL('/article/role-2?id=job-2', window.location.origin).href);
     expect(message).toContain('Apply by: 1 December 2026');
     expect(fixture.nativeElement.textContent).toContain('Job message copied. Paste it to share.');
   });

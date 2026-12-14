@@ -1,37 +1,32 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { onValue, ref, runTransaction } from 'firebase/database';
 import { db } from '../../../config/firebase.config';
-import { getJobLink, Job, normalizeJobRecord } from '../../models/job.model';
-import { Subscription } from 'rxjs';
+import { Job, normalizeJobRecord } from '../../models/job.model';
+import { combineLatest, Subscription } from 'rxjs';
 import { shareJobMessage } from '../../utils/job-share';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { youtubeEmbedUrl } from '../../utils/youtube';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
-import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 import { jobInformationRows, jobPlainText } from '../../utils/job-information';
 
 @Component({
   selector: 'app-job-full-information',
   standalone: true,
-  imports: [CommonModule, RouterModule, PageLoaderComponent, JobSidebarComponent],
+  imports: [CommonModule, RouterModule, PageLoaderComponent],
   templateUrl: './job-full-information.html',
   styleUrls: ['./job-full-information.css']
 })
 export class JobFullInformation implements OnInit, OnDestroy {
   job: Job | null = null;
-  recentJobs: Job[] = [];
-  sidebarJobs: Job[] = [];
-  popularCompanies: string[] = [];
   loading = true;
   shareMessage = '';
-  readonly jobLink = getJobLink;
   private routeSubscription: Subscription | null = null;
   private stopJob: (() => void) | null = null;
-  private stopRecentJobs: (() => void) | null = null;
+  private loadedJobId: string | null = null;
 
-  constructor(private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef, private sanitizer: DomSanitizer) {}
+  constructor(private route: ActivatedRoute, private cdr: ChangeDetectorRef, private sanitizer: DomSanitizer) {}
 
   private cachedYoutubeUrl = '';
   private cachedVideoUrl: SafeResourceUrl | null = null;
@@ -47,12 +42,20 @@ export class JobFullInformation implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.routeSubscription = this.route.paramMap.subscribe((params) => {
-      const jobId = params.get('id');
-      if (jobId) this.loadJob(jobId);
-      else {
+    this.routeSubscription = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, queryParams]) => {
+      const jobId = params.get('id') || queryParams.get('id');
+      if (jobId) {
+        if (jobId !== this.loadedJobId) {
+          this.loadedJobId = jobId;
+          this.loadJob(jobId);
+        }
+      } else {
+        this.loadedJobId = null;
+        this.stopJob?.();
+        this.stopJob = null;
         this.job = null;
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -60,21 +63,10 @@ export class JobFullInformation implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.routeSubscription?.unsubscribe();
     this.stopJob?.();
-    this.stopRecentJobs?.();
   }
 
   private loadJob(jobId: string): void {
-    this.loading = true;
-    this.job = null;
-    this.recentJobs = [];
-    this.sidebarJobs = [];
-    this.popularCompanies = [];
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    this.cdr.detectChanges();
-
-    this.stopJob?.();
-    this.stopRecentJobs?.();
-
+    this.beginLoading();
     this.stopJob = onValue(ref(db, `jobs/${jobId}`), (snapshot) => {
       this.job = snapshot.exists() ? normalizeJobRecord(jobId, snapshot.val() as object) : null;
       this.loading = false;
@@ -85,26 +77,15 @@ export class JobFullInformation implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     });
 
-    this.stopRecentJobs = onValue(ref(db, 'jobs'), (snapshot) => {
-      const data = snapshot.val() as Record<string, object> | null;
-      this.sidebarJobs = data ? Object.entries(data).map(([id, item]) => normalizeJobRecord(id, item)) : [];
-      this.sidebarJobs.sort((first, second) => this.time(second.createdDate) - this.time(first.createdDate));
-      this.recentJobs = this.sidebarJobs.filter((job) => job.id !== jobId).slice(0, 20);
-      const companies = [...new Set(this.recentJobs.map((job) => job.company?.trim()).filter((value): value is string => Boolean(value)))];
-      for (let index = companies.length - 1; index > 0; index--) {
-        const selected = Math.floor(Math.random() * (index + 1));
-        [companies[index], companies[selected]] = [companies[selected], companies[index]];
-      }
-      this.popularCompanies = companies.slice(0, 10);
-      this.cdr.detectChanges();
-    }, () => {
-      this.recentJobs = [];
-      this.sidebarJobs = [];
-      this.popularCompanies = [];
-      this.cdr.detectChanges();
-    });
-
     void runTransaction(ref(db, 'stats/jobClicks'), (count) => (count || 0) + 1);
+  }
+
+  private beginLoading(): void {
+    this.loading = true;
+    this.job = null;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    this.cdr.detectChanges();
+    this.stopJob?.();
   }
 
   get detailRows(): Array<[string, string]> {
@@ -123,15 +104,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
     return this.job?.fullJobInformation || '';
   }
 
-  get readAlsoJob(): Job | undefined {
-    const currentJob = this.job;
-    if (!currentJob) return undefined;
-    const currentTitle = currentJob.title.trim().toLowerCase();
-    return this.recentJobs.find((job) =>
-      job.id !== currentJob.id && job.title.trim().toLowerCase() !== currentTitle
-    );
-  }
-
   plainText(value: string): string {
     return jobPlainText(value);
   }
@@ -148,15 +120,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
     const url = window.location.href;
     this.shareMessage = await shareJobMessage(this.job, url);
     this.cdr.markForCheck();
-  }
-
-  filterByCompany(company: string): void {
-    void this.router.navigate(['/'], { queryParams: { q: company } });
-  }
-
-  private time(value?: string): number {
-    const time = new Date(value || '').getTime();
-    return Number.isNaN(time) ? 0 : time;
   }
 
   private hasRichTextContent(value?: string | null): boolean {

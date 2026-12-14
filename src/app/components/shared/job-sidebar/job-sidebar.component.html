@@ -2,14 +2,14 @@
   <section class="side-section" id="expiring-jobs">
     <h2>Expiring soon</h2>
     <div class="side-section-body">
-      <a class="sidebar-job" *ngFor="let item of expiringJobs" [routerLink]="jobLink(item.job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ item.job.title }}</strong><small>{{ item.job.company }} · <span class="closing-date">Closes: {{ (item.closingOn + 'T00:00:00') | date:'dd MMM yyyy' }}</span></small></span></a>
+      <a class="sidebar-job" *ngFor="let item of expiringJobs" [routerLink]="jobLink(item.job)" [queryParams]="{ id: item.job.id }"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ item.job.title }}</strong><small>{{ item.job.company }} · <span class="closing-date">Closes: {{ (item.closingOn + 'T00:00:00') | date:'dd MMM yyyy' }}</span></small></span></a>
       <p *ngIf="!expiringJobs.length" class="sidebar-empty">No jobs expiring in the next seven days.</p>
     </div>
   </section>
   <section class="side-section" id="walk-ins">
     <h2>Recent walk-ins</h2>
     <div class="side-section-body">
-      <a class="sidebar-job" *ngFor="let job of recentWalkIns" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
+      <a class="sidebar-job" *ngFor="let job of recentWalkIns" [routerLink]="jobLink(job)" [queryParams]="{ id: job.id }"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
       <p *ngIf="!recentWalkIns.length" class="sidebar-empty">No recent walk-ins.</p>
     </div>
     <footer class="side-section-footer"><a class="side-link" routerLink="/jobcategories/recent-walk-ins" [queryParams]="{ q: query || null }" aria-label="More walk-in jobs" (click)="scrollToTop($event)">More jobs →</a></footer>
@@ -17,9 +17,9 @@
   <section class="side-section" id="current-openings">
     <h2>Recent government jobs</h2>
     <div class="side-section-body">
-      <a class="sidebar-job" *ngFor="let job of recentGovernmentJobs" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
+      <a class="sidebar-job" *ngFor="let job of recentGovernmentJobs" [routerLink]="jobLink(job)" [queryParams]="{ id: job.id }"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
       <p *ngIf="!recentGovernmentJobs.length" class="sidebar-empty">No recent government jobs.</p>
     </div>
-    <footer class="side-section-footer"><a class="side-link" routerLink="/last-notification" [queryParams]="{ q: query || null }" aria-label="More current openings" (click)="scrollToTop($event)">More jobs →</a></footer>
+    <footer class="side-section-footer"><a class="side-link" routerLink="/latest-notifications" [queryParams]="{ q: query || null }" aria-label="More current openings" (click)="scrollToTop($event)">More jobs →</a></footer>
   </section>
 </aside>

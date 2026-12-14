@@ -24,7 +24,7 @@
 
         <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-labelledby="top-jobs-heading">
           <h2 id="top-jobs-heading" class="top-jobs-heading"><i class="bi bi-star-fill trending-icon" aria-hidden="true"></i> Trending Notifications</h2>
-          <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)"><ng-container *ngIf="topJobTitleParts(job) as title"><strong><span class="top-job-title-prefix">{{ title.prefix }}</span><span class="top-job-ending"><span class="top-job-title-last-word">{{ title.lastWord }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count">{{ ' ' }}<i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span></span></strong></ng-container></a></div>
+          <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)" [queryParams]="{ id: job.id }"><ng-container *ngIf="topJobTitleParts(job) as title"><strong><span class="top-job-title-prefix">{{ title.prefix }}</span><span class="top-job-ending"><span class="top-job-title-last-word">{{ title.lastWord }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count">{{ ' ' }}<i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span></span></strong></ng-container></a></div>
         </section>
 
         <section class="job-listings-card" aria-labelledby="job-listings-heading">
@@ -34,7 +34,7 @@
 
           <div class="job-card-list" *ngIf="!loading && !error" role="list" aria-label="Job listings">
             <article class="job-card" role="listitem" *ngFor="let job of visibleJobs">
-              <a class="job-card-link" [routerLink]="jobLink(job)" [attr.aria-label]="'View ' + (job.title || 'Untitled opportunity')">
+              <a class="job-card-link" [routerLink]="jobLink(job)" [queryParams]="{ id: job.id }" [attr.aria-label]="'View ' + (job.title || 'Untitled opportunity')">
                 <i class="bi bi-chevron-right job-card-icon" aria-hidden="true"></i>
                 <span class="job-card-copy">
                   <strong class="job-card-title">{{ job.title || 'Untitled opportunity' }}</strong>

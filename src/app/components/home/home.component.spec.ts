@@ -83,6 +83,7 @@ describe('Home category routes', () => {
   it('loads categories from their URL and retains old query filter links', async () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, expectedIds] of [
+      ['/last-notification', ['current']],
       ['/jobcategories/current-openings', ['current']],
       ['/jobcategories/recent-walk-ins', ['walk-in']],
       ['/jobcategories/career', ['career']],
@@ -101,6 +102,7 @@ describe('Home category routes', () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, heading] of [
       ['/', 'All jobs'],
+      ['/last-notification', 'Current Openings'],
       ['/jobcategories/current-openings', 'Current Openings'],
       ['/?q=Analyst', 'Search results']
     ] as const) {
@@ -110,7 +112,7 @@ describe('Home category routes', () => {
       harness.detectChanges();
       const section = harness.routeNativeElement?.querySelector('.job-listings-card');
       expect(harness.routeNativeElement?.querySelector('.home-page')?.classList.contains('home-root'))
-        .toBe(!url.startsWith('/jobcategories/'));
+        .toBe(url !== '/last-notification' && !url.startsWith('/jobcategories/'));
       expect(section?.getAttribute('aria-labelledby')).toBe('job-listings-heading');
       expect(section?.querySelector(':scope > header h2')?.textContent?.trim()).toBe(heading);
       expect(section?.querySelector(':scope > .job-listings-body .job-card-list')).not.toBeNull();
@@ -143,8 +145,8 @@ describe('Home category routes', () => {
     const component = await harness.navigateByUrl('/?q=Analyst', HomeComponent);
     component.selectFilter('Current Openings');
     await harness.fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/jobcategories/current-openings?q=Analyst');
-    const filtered = await harness.navigateByUrl('/jobcategories/current-openings?q=Analyst', HomeComponent);
+    expect(TestBed.inject(Router).url).toBe('/last-notification?q=Analyst');
+    const filtered = await harness.navigateByUrl('/last-notification?q=Analyst', HomeComponent);
     expect(filtered.filter).toBe('Current Openings');
     expect(filtered.appliedQuery).toBe('Analyst');
     filtered.selectFilter('All jobs');
@@ -156,6 +158,7 @@ describe('Home category routes', () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, visible] of [
       ['/', true],
+      ['/last-notification', false],
       ['/jobcategories/recent-walk-ins', false],
       ['/?q=Bank', false],
       ['/?category=government', false],

@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '../../../config/firebase.config';
 import {
-  CATEGORY_ROUTE_PREFIX, EXPERIENCE_JOB_FILTERS, JOB_TYPE_FILTERS
+  CATEGORY_ROUTE_PREFIX, EXPERIENCE_JOB_FILTERS, getCategoryRouteCommands, JOB_TYPE_FILTERS
 } from '../../models/job.model';
 
 @Component({
@@ -25,6 +25,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   jobTypesOpen = false;
   experienceOpen = false;
+  readonly categoryRouteCommands = getCategoryRouteCommands;
   readonly jobTypeFilters = JOB_TYPE_FILTERS;
   readonly experienceJobFilters = EXPERIENCE_JOB_FILTERS;
 

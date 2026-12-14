@@ -34,7 +34,7 @@
       <a routerLink="/" (click)="closeMenus()"><span class="category-group-name"><i class="bi bi-grid" aria-hidden="true"></i>All latest notifications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
       <button class="category-group-toggle" type="button" [attr.aria-expanded]="jobTypesOpen" aria-controls="job-type-menu" (click)="jobTypesOpen = !jobTypesOpen"><span class="category-group-name"><i class="bi bi-grid" aria-hidden="true"></i>Job types</span><i class="bi category-expand-icon" [ngClass]="jobTypesOpen ? 'bi-dash-lg' : 'bi-plus-lg'" aria-hidden="true"></i></button>
       <div id="job-type-menu" class="category-submenu" *ngIf="jobTypesOpen">
-        <a *ngFor="let category of jobTypeFilters" [routerLink]="['/', categoryRoutePrefix, category.slug]" (click)="closeMenus()">{{ category.label }}</a>
+        <a *ngFor="let category of jobTypeFilters" [routerLink]="categoryRouteCommands(category.label)" (click)="closeMenus()">{{ category.label }}</a>
       </div>
       <button class="category-group-toggle" type="button" [attr.aria-expanded]="experienceOpen" aria-controls="experience-job-menu" (click)="experienceOpen = !experienceOpen"><span class="category-group-name"><i class="bi bi-people" aria-hidden="true"></i>Fresher &amp; experienced jobs</span><i class="bi category-expand-icon" [ngClass]="experienceOpen ? 'bi-dash-lg' : 'bi-plus-lg'" aria-hidden="true"></i></button>
       <div id="experience-job-menu" class="category-submenu" *ngIf="experienceOpen">

@@ -71,6 +71,11 @@ export function getCategoryRouteSlug(category: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+export function getCategoryRouteCommands(category: string): string[] {
+  if (category === 'Current Openings') return ['/last-notification'];
+  return ['/', CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug(category)];
+}
+
 export function normalizeJobType(value: object): JobType {
   const record = value as Record<string, unknown>;
   const rawType = typeof record['jobType'] === 'string' ? record['jobType'].trim() : '';

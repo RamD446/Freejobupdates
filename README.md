@@ -17,8 +17,10 @@ sharing metadata, canonical URL, and website structured data use
 `https://freejobupdates.com/`; the structured search URL uses the homepage
 `q` query parameter.
 
-Job type filters use `/jobcategories/<category>` URLs. The six job types are
-Current Openings, Upcoming Jobs, Career, Syllabus, Results, and Recent Walk-ins.
+Job type filters use `/jobcategories/<category>` URLs, except Current Openings,
+which uses `/last-notification`. The legacy `/jobcategories/current-openings`
+URL remains supported. The six job types are Current Openings, Upcoming Jobs,
+Career, Syllabus, Results, and Recent Walk-ins.
 Searches use the `q` query parameter and can be combined with a category. The
 main job card labels the current category or search results and shows job
 linked titles with posted dates in a table. It shows pagination

@@ -9,7 +9,7 @@ import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-f
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 import {
-  CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, getJobLink, getJobTypeForLegacyCategory,
+  getCategoryRouteCommands, getJobLink, getJobTypeForLegacyCategory,
   JOB_FILTER_CATEGORIES, Job, JobFilterCategory, normalizeJobRecord
 } from '../../models/job.model';
 
@@ -41,11 +41,12 @@ export class HomeComponent implements OnInit, OnDestroy {
   constructor(private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.routeSubscription = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([routeParams, params]) => {
-      this.isCategoryPage = routeParams.has('category');
+    this.routeSubscription = combineLatest([this.route.paramMap, this.route.queryParamMap, this.route.data]).subscribe(([routeParams, params, data]) => {
+      const routeCategory = typeof data['category'] === 'string' ? data['category'] : null;
+      this.isCategoryPage = routeParams.has('category') || routeCategory !== null;
       this.query = params.get('q') || '';
       this.appliedQuery = this.query.trim();
-      const category = routeParams.get('category') || params.get('category');
+      const category = routeParams.get('category') || routeCategory || params.get('category');
       this.activeCategory = JOB_FILTER_CATEGORIES.find((item) => item.slug === category);
       if (!this.activeCategory && category) {
         const legacyType = getJobTypeForLegacyCategory(category);
@@ -143,7 +144,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   selectFilter(filter: string): void {
     this.filter = filter;
     this.page = 1;
-    const commands = filter === 'All jobs' ? ['/'] : ['/', CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug(filter)];
+    const commands = filter === 'All jobs' ? ['/'] : getCategoryRouteCommands(filter);
     void this.router.navigate(commands, {
       queryParams: { q: this.appliedQuery || null }
     });

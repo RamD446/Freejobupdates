@@ -8,7 +8,7 @@
         <details class="footer-category-group">
           <summary><span>Job types</span><i class="bi bi-plus-lg footer-expand" aria-hidden="true"></i><i class="bi bi-dash-lg footer-collapse" aria-hidden="true"></i></summary>
           <div class="footer-category-links">
-            <a *ngFor="let category of jobTypeFilters" [routerLink]="['/', categoryRoutePrefix, category.slug]" (click)="scrollToTop($event)">{{ category.label }}</a>
+            <a *ngFor="let category of jobTypeFilters" [routerLink]="categoryRouteCommands(category.label)" (click)="scrollToTop($event)">{{ category.label }}</a>
           </div>
         </details>
         <details class="footer-category-group">

@@ -20,6 +20,6 @@
       <a class="sidebar-job" *ngFor="let job of recentGovernmentJobs" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
       <p *ngIf="!recentGovernmentJobs.length" class="sidebar-empty">No recent government jobs.</p>
     </div>
-    <footer class="side-section-footer"><a class="side-link" routerLink="/jobcategories/current-openings" [queryParams]="{ q: query || null }" aria-label="More current openings" (click)="scrollToTop($event)">More jobs →</a></footer>
+    <footer class="side-section-footer"><a class="side-link" routerLink="/last-notification" [queryParams]="{ q: query || null }" aria-label="More current openings" (click)="scrollToTop($event)">More jobs →</a></footer>
   </section>
 </aside>

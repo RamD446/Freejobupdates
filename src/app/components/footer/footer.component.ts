@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { CATEGORY_ROUTE_PREFIX, EXPERIENCE_JOB_FILTERS, JOB_TYPE_FILTERS } from '../../models/job.model';
+import { CATEGORY_ROUTE_PREFIX, EXPERIENCE_JOB_FILTERS, getCategoryRouteCommands, JOB_TYPE_FILTERS } from '../../models/job.model';
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -17,6 +17,7 @@ interface InstallPromptEvent extends Event {
 })
 export class FooterComponent implements OnInit, OnDestroy {
   readonly categoryRoutePrefix = CATEGORY_ROUTE_PREFIX;
+  readonly categoryRouteCommands = getCategoryRouteCommands;
   readonly jobTypeFilters = JOB_TYPE_FILTERS;
   readonly experienceJobFilters = EXPERIENCE_JOB_FILTERS;
   readonly whatsappUrl = 'https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p';

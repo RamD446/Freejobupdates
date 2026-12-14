@@ -212,7 +212,7 @@ describe('Job detail video', () => {
     expect(element.querySelector('#current-openings h2')?.textContent).toBe('Recent government jobs');
     expect(element.querySelector('#current-openings .sidebar-job')?.textContent).toContain('Recent opening');
     expect(element.querySelector('#current-openings .sidebar-job')?.getAttribute('href')).toBe('/job/recent/recent-opening');
-    expect(element.querySelector('#current-openings footer .side-link')?.getAttribute('href')).toBe('/jobcategories/current-openings');
+    expect(element.querySelector('#current-openings footer .side-link')?.getAttribute('href')).toBe('/last-notification');
     expect(element.querySelector('.related-apply-link')).toBeNull();
   });
 

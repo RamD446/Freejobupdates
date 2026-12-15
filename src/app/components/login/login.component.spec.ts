@@ -68,7 +68,7 @@ describe('LoginComponent job editor', () => {
     expect(button.disabled).toBe(true);
   });
 
-  async function createEditor(selectIcon = true) {
+  async function createEditor() {
     const fixture = TestBed.createComponent(LoginComponent);
     const component = fixture.componentInstance;
     component.authLoading = false;
@@ -80,7 +80,6 @@ describe('LoginComponent job editor', () => {
       getIdTokenResult: vi.fn(), reload: vi.fn(), toJSON: vi.fn()
     };
     component.startCreate();
-    if (selectIcon) component.draft.jobIcon = 'bi-bank';
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
@@ -94,6 +93,17 @@ describe('LoginComponent job editor', () => {
       description: '', createdDate: '2026-01-01', jobType: index < 50 ? 'Current Openings' : 'Career'
     }));
     fixture.detectChanges();
+    return fixture;
+  }
+
+  async function editThumbnailJob() {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    component.jobs = [{ ...component.draft, id: 'existing-job', title: 'New role', company: 'Employer' }];
+    component.startEdit(component.jobs[0]);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
     return fixture;
   }
 
@@ -317,8 +327,23 @@ describe('LoginComponent job editor', () => {
     expect(element.querySelector('.preview-slide')?.textContent).toContain('2026-12-02');
   });
 
-  it('saves formatted thumbnail content and displays it on the first preview slide', async () => {
+  it('only shows the thumbnail editor when editing a job', async () => {
     const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    expect(fixture.nativeElement.querySelector('.thumbnail-field')).toBeNull();
+    component.startEdit({ ...component.draft, id: 'existing-job' });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.thumbnail-field')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.editor-grid').lastElementChild.classList.contains('thumbnail-field')).toBe(true);
+    component.startCreate();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.thumbnail-field')).toBeNull();
+  });
+
+  it('saves image-only thumbnails and displays them on the first preview slide', async () => {
+    const fixture = await editThumbnailJob();
     const component = fixture.componentInstance;
     component.draft.title = 'New role';
     component.draft.company = 'Employer';
@@ -326,8 +351,11 @@ describe('LoginComponent job editor', () => {
     stubImageProcessing(image);
     const thumbnail = fixture.nativeElement.querySelector('.thumbnail-field') as HTMLElement;
     const input = thumbnail.querySelector('input[type="file"]') as HTMLInputElement;
-    const editor = fixture.debugElement.queryAll(By.directive(TiptapEditorComponent))[0].componentInstance as TiptapEditorComponent;
-    editor.editor!.commands.setContent('<p><strong>Important role</strong></p>', { emitUpdate: true });
+    const editor = fixture.debugElement.query(By.css('app-tiptap-editor[name="jobThumbnailImage"]')).componentInstance as TiptapEditorComponent;
+    expect(thumbnail.querySelector('button[aria-label="Bold"]')).toBeNull();
+    expect(thumbnail.querySelector('button[aria-label="Add image"]')).not.toBeNull();
+    editor.editor!.commands.insertContent('Text is not allowed');
+    expect(component.draft.jobThumbnailImage).not.toContain('Text is not allowed');
     Object.defineProperty(input, 'files', { value: [new File(['image'], 'job.png', { type: 'image/png' })] });
     input.dispatchEvent(new Event('change'));
     await vi.waitFor(() => expect(component.draft.jobThumbnailImage).toContain(image));
@@ -351,14 +379,37 @@ describe('LoginComponent job editor', () => {
     fixture.nativeElement.querySelector('button[aria-label="Image preview New role"]').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.preview-thumbnail-content img')?.getAttribute('src')).toBe(image);
-    expect(fixture.nativeElement.querySelector('.preview-thumbnail-content strong')?.textContent).toBe('Important role');
+    expect(fixture.nativeElement.querySelector('.preview-thumbnail-content strong')).toBeNull();
     fixture.nativeElement.querySelector('.preview-navigation button:last-child').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.preview-thumbnail-content')).toBeNull();
   });
 
+  it('preserves existing formatted thumbnails when saving other fields', async () => {
+    const fixture = await editThumbnailJob();
+    const component = fixture.componentInstance;
+    const html = '<p>Legacy text</p><img src="data:image/png;base64,YWJj">';
+    component.startEdit({ ...component.jobs[0], jobThumbnailImage: html });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const save = vi.spyOn(database, 'set');
+    await component.saveJob();
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ jobThumbnailImage: html }));
+  });
+
+  it('rejects pasted text in the thumbnail editor', async () => {
+    const fixture = await editThumbnailJob();
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { items: [], types: ['text/plain'], getData: () => 'Pasted text' } });
+    fixture.nativeElement.querySelector('.thumbnail-field .ProseMirror').dispatchEvent(paste);
+    fixture.detectChanges();
+    expect(paste.defaultPrevented).toBe(true);
+    expect(fixture.nativeElement.querySelector('.thumbnail-field .image-error')?.textContent).toContain('Paste an image');
+    expect(fixture.componentInstance.draft.jobThumbnailImage).not.toContain('Pasted text');
+  });
+
   it('pastes an image into the thumbnail editor', async () => {
-    const fixture = await createEditor();
+    const fixture = await editThumbnailJob();
     const component = fixture.componentInstance;
     const image = 'data:image/jpeg;base64,YWJj';
     const file = new File(['image'], 'paste.jpg', { type: 'image/jpeg' });
@@ -372,7 +423,7 @@ describe('LoginComponent job editor', () => {
   });
 
   it('reports thumbnail processing failures and ignores results after the form is closed', async () => {
-    const fixture = await createEditor();
+    const fixture = await editThumbnailJob();
     const component = fixture.componentInstance;
     const finish = stubImageProcessing('data:image/png;base64,YWJj', true);
     const input = fixture.nativeElement.querySelector('.thumbnail-field input[type="file"]') as HTMLInputElement;
@@ -390,6 +441,8 @@ describe('LoginComponent job editor', () => {
     finish();
     await fixture.whenStable();
     expect(component.draft.jobThumbnailImage).toBe('');
+    component.startEdit(component.jobs[0]);
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const secondInput = fixture.nativeElement.querySelector('.thumbnail-field input[type="file"]') as HTMLInputElement;
     Object.defineProperty(secondInput, 'files', { value: [new File(['bad'], 'bad.txt', { type: 'text/plain' })] });
@@ -618,36 +671,33 @@ describe('LoginComponent job editor', () => {
   it('offers only the six job types and no Sector or private hiring controls', async () => {
     const fixture = await createEditor();
     const element: HTMLElement = fixture.nativeElement;
+    const companyRow = element.querySelector('.job-company-row')!;
+    expect(companyRow.querySelector('input[name="company"]')).not.toBeNull();
+    expect(companyRow.querySelector('input[name="totalPosts"]')).not.toBeNull();
+    expect(companyRow.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
     expect(fixture.componentInstance.jobTypes).toEqual([
       'Current Openings', 'Upcoming Jobs', 'Career', 'Syllabus', 'Results', 'Recent Walk-ins'
     ]);
     expect(element.querySelectorAll('input[name="jobType"]')).toHaveLength(6);
+    expect(element.querySelectorAll('.job-type-options input[name="jobType"]')).toHaveLength(6);
     expect(element.querySelector('input[name="sector"]')).toBeNull();
     expect(element.querySelector('input[name="privateJobType"]')).toBeNull();
     expect(element.querySelector('input[name="walkInDrive"]')).toBeNull();
   });
 
-  it('requires an icon selection and saves the selected icon', async () => {
-    const fixture = await createEditor(false);
+  it('publishes without an icon picker and preserves existing icons when editing', async () => {
+    const fixture = await createEditor();
     const component = fixture.componentInstance;
     component.draft.title = 'New role';
     component.draft.company = 'Employer';
     const save = vi.spyOn(database, 'set');
-    expect(fixture.nativeElement.querySelector('input[name="jobIcon"]:checked')).toBeNull();
-
+    expect(fixture.nativeElement.querySelector('input[name="jobIcon"]')).toBeNull();
     await component.saveJob();
-    fixture.detectChanges();
-    expect(save).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('#job-icon-error')?.textContent).toContain('Select a job icon');
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ title: 'New role', location: 'All India' }));
 
-    const bank = [...fixture.nativeElement.querySelectorAll('input[name="jobIcon"]') as NodeListOf<HTMLInputElement>]
-      .find((input) => input.parentElement?.textContent?.trim() === 'Bank')!;
-    bank.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('#job-icon-error')).toBeNull();
+    component.startEdit({ ...component.jobs[0], jobIcon: 'bi-bank' });
     await component.saveJob();
-    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ jobIcon: 'bi-bank' }));
+    expect(save).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ jobIcon: 'bi-bank' }));
   });
 
   it('shows company images, selected icons, and globe fallbacks in the dashboard', async () => {
@@ -672,6 +722,7 @@ describe('LoginComponent job editor', () => {
     const element: HTMLElement = fixture.nativeElement;
 
     expect(element.querySelector('app-tiptap-editor[name="fullJobInformation"]')).not.toBeNull();
+    expect(element.querySelector('app-tiptap-editor[name="fullJobInformation"] button[aria-label="Bold"]')).not.toBeNull();
     expect(element.querySelector('app-tiptap-editor[name="teluguJobFullInformation"]')).toBeNull();
     expect(element.querySelector('textarea[name="fullJobInformation"]')).toBeNull();
   });
@@ -688,35 +739,40 @@ describe('LoginComponent job editor', () => {
     expect(imageClick).not.toHaveBeenCalled();
   });
 
-  it('filters visible career company suggestions and preserves unlisted names when editing', async () => {
+  it('keeps company and apply URL as independent text fields', async () => {
     const fixture = await createEditor();
     const component = fixture.componentInstance;
     component.careerLinks = [
-      { id: 'career-1', companyName: 'Example Company', officialUrl: 'https://example.test', sector: 'Private' },
-      { id: 'career-2', companyName: 'Example Company', officialUrl: 'https://example.test/jobs', sector: 'Private' },
-      { id: 'career-3', companyName: 'Other Company', officialUrl: 'https://other.test', sector: 'Private' }
+      { id: 'career-1', companyName: 'Example Company', officialUrl: 'https://example.test', sector: 'Private' }
     ];
-    fixture.detectChanges();
-
     const companyInput = fixture.nativeElement.querySelector('input[name="company"]') as HTMLInputElement;
-    companyInput.dispatchEvent(new Event('focus'));
-    fixture.detectChanges();
-    expect([...fixture.nativeElement.querySelectorAll('.company-suggestion')].map((option: Element) => option.textContent?.trim()))
-      .toEqual(['Example Company', 'Other Company']);
-
-    companyInput.value = 'Other';
+    const applyInput = fixture.nativeElement.querySelector('input[name="otherLink"]') as HTMLInputElement;
+    component.draft.companyOfficialUrl = 'https://custom.test';
+    companyInput.value = 'Example Company';
     companyInput.dispatchEvent(new Event('input', { bubbles: true }));
+    applyInput.value = 'https://apply.test';
+    applyInput.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    expect([...fixture.nativeElement.querySelectorAll('.company-suggestion')].map((option: Element) => option.textContent?.trim()))
-      .toEqual(['Other Company']);
-    (fixture.nativeElement.querySelector('.company-suggestion') as HTMLButtonElement).click();
-    expect(component.draft.company).toBe('Other Company');
-    expect(component.draft.companyOfficialUrl).toBe('https://other.test');
-    expect(component.companySearchOpen).toBe(false);
+    expect(companyInput.type).toBe('text');
+    expect(applyInput.type).toBe('text');
+    expect(component.draft.company).toBe('Example Company');
+    expect(component.draft.otherLink).toBe('https://apply.test');
+    expect(component.draft.companyOfficialUrl).toBe('https://custom.test');
+    expect(fixture.nativeElement.querySelector('.company-suggestions')).toBeNull();
+  });
 
-    component.startEdit({ ...component.draft, id: 'legacy-job', company: 'Legacy Company' });
-    expect(component.companyOptions).toContain('Legacy Company');
-    expect(component.draft.company).toBe('Legacy Company');
+  it('lets publishers select both experience choices independently', async () => {
+    const fixture = await createEditor();
+    const choices = fixture.nativeElement.querySelectorAll('.experience-picker input[type="checkbox"]') as NodeListOf<HTMLInputElement>;
+    choices[0].click();
+    choices[1].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.draft.experience).toBe('Freshers, Experienced');
+    expect(fixture.nativeElement.querySelectorAll('.experience-picker .selected')).toHaveLength(2);
+    choices[0].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.draft.experience).toBe('Experienced');
+    expect(fixture.nativeElement.querySelectorAll('.experience-picker .selected')).toHaveLength(1);
   });
 
   it('offers Upcoming Jobs and preserves the job type when editing', async () => {
@@ -741,8 +797,13 @@ describe('LoginComponent job editor', () => {
     const fixture = await createEditor();
     const component = fixture.componentInstance;
     const element = fixture.nativeElement as HTMLElement;
+    const detailsRow = element.querySelector('.job-details-row')!;
+    expect(detailsRow.querySelector('select[name="location"]')).not.toBeNull();
+    expect(detailsRow.querySelector('input[name="jobStatus"]')).not.toBeNull();
+    expect(detailsRow.querySelector('input[name="lastDateToApply"]')).not.toBeNull();
     let select = element.querySelector<HTMLSelectElement>('select[name="location"]')!;
     expect([...select.options].map((option) => option.value)).toEqual(['', 'All India', 'Andhra Pradesh', 'Telangana']);
+    expect(select.value).toBe('All India');
     select.value = 'Telangana';
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
@@ -771,6 +832,10 @@ describe('LoginComponent job editor', () => {
     fixture.detectChanges();
     expect(element.querySelector('select[name="location"]')).toBeNull();
     expect(component.draft.location).toBe('');
+    [...element.querySelectorAll<HTMLInputElement>('input[name="jobType"]')]
+      .find((input) => input.parentElement?.textContent?.trim() === 'Current Openings')!.click();
+    fixture.detectChanges();
+    expect(component.draft.location).toBe('All India');
   });
 
   it('preserves an existing location outside the current dropdown options', async () => {
@@ -780,6 +845,8 @@ describe('LoginComponent job editor', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('select[name="location"]').value).toBe('Chennai');
+    component.startEdit({ ...component.draft, id: 'legacy-empty', location: undefined });
+    expect(component.draft.location).toBe('');
   });
 
   it('defaults to active and saves, displays, and edits an inactive status', async () => {
@@ -806,7 +873,7 @@ describe('LoginComponent job editor', () => {
   it('prefills the author and saves the default when the field is cleared', async () => {
     const fixture = await createEditor();
     const component = fixture.componentInstance;
-    expect(component.draft.createdBy).toBe('Freejobinfoartmation -team');
+    expect(component.draft.createdBy).toBe('yalla ramana');
     component.draft.title = 'New role';
     component.draft.company = 'Employer';
     component.draft.createdBy = '   ';
@@ -815,7 +882,7 @@ describe('LoginComponent job editor', () => {
     await component.saveJob();
 
     expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      createdBy: 'Freejobinfoartmation -team'
+      createdBy: 'yalla ramana'
     }));
   });
 
@@ -837,6 +904,10 @@ describe('LoginComponent job editor', () => {
   it('saves the official, apply, and PDF URLs with the job', async () => {
     const fixture = await createEditor();
     const component = fixture.componentInstance;
+    const urlRow = fixture.nativeElement.querySelector('.job-urls-row') as HTMLElement;
+    expect(urlRow.querySelector('input[name="companyOfficialUrl"]')).not.toBeNull();
+    expect(urlRow.querySelector('input[name="otherLink"]')).not.toBeNull();
+    expect(urlRow.querySelector('input[name="applyPdfLink"]')).not.toBeNull();
     component.draft.title = 'New role';
     component.draft.company = 'Employer';
     component.draft.companyOfficialUrl = 'https://employer.test/careers';

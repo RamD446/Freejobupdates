@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, forwardRef, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { Editor, Extension } from '@tiptap/core';
+import { Editor, Extension, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Underline from '@tiptap/extension-underline';
@@ -10,6 +10,7 @@ import Image from '@tiptap/extension-image';
 import TextAlign from '@tiptap/extension-text-align';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { compressImageFile } from '../../../utils/image-file';
+import { NOTIFICATION_HIGHLIGHT_COLORS, NOTIFICATION_TEXT_COLORS } from '../../../utils/notification-color';
 
 const TextStyleAttributes = Extension.create({
   name: 'textStyleAttributes',
@@ -58,6 +59,12 @@ const TextStyleAttributes = Extension.create({
   }
 });
 
+const ImageOnlyDocument = Node.create({
+  name: 'doc',
+  topNode: true,
+  content: 'image*'
+});
+
 @Component({
   selector: 'app-tiptap-editor',
   standalone: true,
@@ -75,6 +82,7 @@ const TextStyleAttributes = Extension.create({
 export class TiptapEditorComponent implements ControlValueAccessor, AfterViewInit, OnDestroy {
   @Input() placeholder = 'Type here...';
   @Input() highQualityImages = false;
+  @Input() imagesOnly = false;
   @Output() imageProcessingChange = new EventEmitter<boolean>();
 
   @ViewChild('editorHost', { static: true }) editorHost!: ElementRef<HTMLDivElement>;
@@ -90,18 +98,11 @@ export class TiptapEditorComponent implements ControlValueAccessor, AfterViewIni
   readonly fontSizes = ['12px', '14px', '16px', '18px', '20px', '24px', '28px'];
   readonly textColors = [
     { label: 'Text color', value: '' },
-    { label: 'Black', value: '#111827' },
-    { label: 'Blue', value: '#2563eb' },
-    { label: 'Red', value: '#dc2626' },
-    { label: 'Green', value: '#15803d' },
-    { label: 'Gray', value: '#475569' }
+    ...NOTIFICATION_TEXT_COLORS
   ];
   readonly highlightColors = [
     { label: 'Highlight', value: '' },
-    { label: 'Yellow', value: '#fde68a' },
-    { label: 'Cyan', value: '#bae6fd' },
-    { label: 'Pink', value: '#fecdd3' },
-    { label: 'Mint', value: '#bbf7d0' }
+    ...NOTIFICATION_HIGHLIGHT_COLORS
   ];
 
   private onChange: (value: string) => void = () => {};
@@ -113,7 +114,8 @@ export class TiptapEditorComponent implements ControlValueAccessor, AfterViewIni
     this.editor = new Editor({
       element: this.editorHost.nativeElement,
       extensions: [
-        StarterKit.configure({ link: false, underline: false }),
+        StarterKit.configure({ document: this.imagesOnly ? false : undefined, link: false, underline: false }),
+        ...(this.imagesOnly ? [ImageOnlyDocument] : []),
         Underline,
         Link.configure({
           autolink: true,
@@ -132,7 +134,19 @@ export class TiptapEditorComponent implements ControlValueAccessor, AfterViewIni
       ],
       content: this.value || '',
       editorProps: {
-        handlePaste: (_view, event) => this.handleClipboardImagePaste(event)
+        handlePaste: (_view, event) => {
+          if (this.handleClipboardImagePaste(event)) return true;
+          if (!this.imagesOnly) return false;
+          this.imageError = 'Paste an image or use Add image.';
+          this.cdr.markForCheck();
+          return true;
+        },
+        handleDrop: () => {
+          if (!this.imagesOnly) return false;
+          this.imageError = 'Use Add image or paste an image.';
+          this.cdr.markForCheck();
+          return true;
+        }
       },
       onUpdate: ({ editor }) => {
         const html = editor.getHTML();

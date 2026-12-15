@@ -22,6 +22,8 @@ which uses `/latest-notifications`. The legacy `/last-notification` and
 `/jobcategories/current-openings` URLs remain supported. The six job types are Current Openings, Upcoming Jobs,
 Career, Syllabus, Results, and Recent Walk-ins.
 Searches use the `q` query parameter and can be combined with a category. The
+header search is available on the home page; the mobile Search button opens
+home if needed and focuses the header field. The
 main job card labels the current category or search results and shows job
 linked titles with posted dates in a table. It shows pagination
 in its footer when more than one page is available. The
@@ -35,12 +37,15 @@ The sidebar lists up to 10 active jobs with an application deadline or walk-in
 end date (or single walk-in date) in the next seven calendar days, including
 today, ordered by nearest deadline in the visitor's local time zone.
 Job details use `/article/<job-title>?id=<job-id>` URLs and fetch the selected
-job by ID. They show no related-job recommendations or sidebar. Existing
-ID-based job URLs remain supported.
+job by ID. The same three job sidebar cards appear on the right, or below the
+details on mobile. The job title shares a row with compact share and WhatsApp
+icons. Existing ID-based job URLs remain supported.
+Text and highlight colors selected in the full-notification editor appear on job details.
 
 The header menu and footer Quick links show All latest notifications, an
 expandable Job types group with the six options, and an expandable Fresher &
 experienced jobs group.
+The first footer column contains a compact About Free Job Updates card.
 The experience group offers Fresher, Experienced, and Fresher & Experienced;
 the last option requires both experience types, and these filters cover all job
 types. Official Career Links and footer Publisher sign in remain available.
@@ -56,8 +61,9 @@ filtered-out jobs, and clears the Top 6 selection.
 The Prompts tab lets publishers create, view, edit, delete, and copy plain-text prompt
 descriptions. Prompts are stored in the `prompts` database collection; like
 other data under the current database rules, they are publicly readable.
-Create/Edit job supports an optional rich thumbnail: use the TipTap editor to
-format text and upload or paste images. Images are compressed before saving,
+After creating a job, Edit job supports an optional rich thumbnail at the end of
+the form: upload or paste images only. Existing formatted thumbnail text is
+preserved until the thumbnail is changed. Images are compressed before saving,
 with higher resolution retained for thumbnails. Larger images may be resized or
 converted to WebP; re-upload older images to improve
 their quality. The content appears on the first Image preview slide. Job details appear
@@ -76,15 +82,22 @@ listings, sidebars, category searches, and Top 6 cards. Spreadsheet import and
 export support the Job status column; an empty status defaults to Active.
 The job editor uses a single Job type field with the six options above; Sector
 and private hiring type are not part of job records or spreadsheet exports.
+Its options stay in one row, scrollable on narrow screens.
 Job location is optional for Current Openings (All India, Andhra Pradesh, Telangana)
-and Recent Walk-ins (Hyderabad, Visakhapatnam, Bengaluru). Job spreadsheets
+and Recent Walk-ins (Hyderabad, Visakhapatnam, Bengaluru). New Current Openings
+default to All India, and the default creator is yalla ramana. Job spreadsheets
 include a Job location column.
+The job editor groups location, status and applicable dates in a compact row,
+company, total posts and experience in another, and official, apply and PDF
+URLs in a third; these rows stack on mobile.
+Description and job information also appear side by side on larger screens.
+Company and apply URL are independent text fields; entering a company does not
+change the official URL.
 Legacy job records and spreadsheet columns are normalized when loaded/imported.
 Career Links retain their separate Sector field. Telugu full notifications are
 not edited, imported, exported, or displayed.
-The job editor requires an icon selection. Job listings and details show the
-company image when available, otherwise the selected icon; older jobs without
-an icon show a globe. Failed company images use the same icon fallback.
+Job listings and details show the company image when available, otherwise a
+previously saved icon or a globe. Failed company images use the same fallback.
 Recent Walk-ins can have an optional end date. A date range is shown on listings,
 job details, and shared messages; existing single-date jobs remain unchanged.
 Spreadsheet import/export includes Walk-in end date (YYYY-MM-DD).

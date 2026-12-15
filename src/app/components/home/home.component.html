@@ -6,24 +6,17 @@
     <div class="browse-layout">
       <section class="jobs-column">
         <div class="home-actions">
-          <form class="search-bar home-search-bar" (ngSubmit)="applySearch()">
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <label class="visually-hidden" for="job-search">Search jobs and companies</label>
-            <input id="job-search" type="search" name="q" [(ngModel)]="query" placeholder="Search jobs">
-            <button type="submit" aria-label="Search jobs"><i class="bi bi-search" aria-hidden="true"></i></button>
-          </form>
           <div class="home-social-links">
             <a class="whatsapp-follow-card" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noopener noreferrer" aria-label="Join job group on WhatsApp">
-              <i class="bi bi-whatsapp" aria-hidden="true"></i><span>Join job group</span>
+              <i class="bi bi-whatsapp" aria-hidden="true"></i><span>Follow</span>
             </a>
             <a class="youtube-videos-link" href="https://www.youtube.com/@TheIQPower03" target="_blank" rel="noopener noreferrer" aria-label="Watch job videos on YouTube">
-              <i class="bi bi-youtube" aria-hidden="true"></i><span>Watch job videos</span>
+              <i class="bi bi-youtube" aria-hidden="true"></i><span>Watch</span>
             </a>
           </div>
         </div>
 
-        <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-labelledby="top-jobs-heading">
-          <h2 id="top-jobs-heading" class="top-jobs-heading"><i class="bi bi-star-fill trending-icon" aria-hidden="true"></i> Trending Notifications</h2>
+        <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-label="Featured jobs">
           <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)" [queryParams]="{ id: job.id }"><ng-container *ngIf="topJobTitleParts(job) as title"><strong><span class="top-job-title-prefix">{{ title.prefix }}</span><span class="top-job-ending"><span class="top-job-title-last-word">{{ title.lastWord }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count">{{ ' ' }}<i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span></span></strong></ng-container></a></div>
         </section>
 
@@ -57,4 +50,3 @@
     </div>
   </section>
 </main>
-<app-about-free-job-card *ngIf="!loading && !isCategoryPage"></app-about-free-job-card>

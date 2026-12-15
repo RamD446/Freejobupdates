@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CATEGORY_ROUTE_PREFIX, EXPERIENCE_JOB_FILTERS, getCategoryRouteCommands, JOB_TYPE_FILTERS } from '../../models/job.model';
+import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -11,7 +12,7 @@ interface InstallPromptEvent extends Event {
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, AboutFreeJobCardComponent],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.css'
 })

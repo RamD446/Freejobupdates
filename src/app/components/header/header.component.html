@@ -9,6 +9,11 @@
         </span>
       </a>
     </div>
+    <form *ngIf="showSearch" class="header-search" (ngSubmit)="applySearch()">
+      <label class="visually-hidden" for="job-search">Search jobs and companies</label>
+      <input id="job-search" type="search" name="q" [(ngModel)]="query" placeholder="Search jobs">
+      <button type="submit" aria-label="Search jobs"><i class="bi bi-search" aria-hidden="true"></i></button>
+    </form>
     <div class="header-actions">
       <button class="header-icon-button header-menu-button" type="button" (click)="toggleCategories()" aria-label="Browse job categories" [attr.aria-expanded]="categoriesOpen">
         <i class="bi bi-list" aria-hidden="true"></i>

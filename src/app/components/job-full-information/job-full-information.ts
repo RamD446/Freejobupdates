@@ -3,18 +3,20 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { onValue, ref, runTransaction } from 'firebase/database';
 import { db } from '../../../config/firebase.config';
-import { Job, normalizeJobRecord } from '../../models/job.model';
+import { Job, jobCreatedTime, normalizeJobRecord } from '../../models/job.model';
 import { combineLatest, Subscription } from 'rxjs';
 import { shareJobMessage } from '../../utils/job-share';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { youtubeEmbedUrl } from '../../utils/youtube';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
+import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 import { jobInformationRows, jobPlainText } from '../../utils/job-information';
+import { notificationHtmlWithColors } from '../../utils/notification-color';
 
 @Component({
   selector: 'app-job-full-information',
   standalone: true,
-  imports: [CommonModule, RouterModule, PageLoaderComponent],
+  imports: [CommonModule, RouterModule, PageLoaderComponent, JobSidebarComponent],
   templateUrl: './job-full-information.html',
   styleUrls: ['./job-full-information.css']
 })
@@ -22,14 +24,20 @@ export class JobFullInformation implements OnInit, OnDestroy {
   job: Job | null = null;
   loading = true;
   shareMessage = '';
+  sidebarJobs: Job[] = [];
+  sidebarLoading = true;
+  sidebarError = '';
   private routeSubscription: Subscription | null = null;
   private stopJob: (() => void) | null = null;
+  private stopSidebarJobs: (() => void) | null = null;
   private loadedJobId: string | null = null;
 
   constructor(private route: ActivatedRoute, private cdr: ChangeDetectorRef, private sanitizer: DomSanitizer) {}
 
   private cachedYoutubeUrl = '';
   private cachedVideoUrl: SafeResourceUrl | null = null;
+  private cachedNotification = '';
+  private cachedNotificationHtml = '';
 
   get videoUrl(): SafeResourceUrl | null {
     const value = this.job?.youtubeUrl || '';
@@ -42,6 +50,7 @@ export class JobFullInformation implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.loadSidebarJobs();
     this.routeSubscription = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, queryParams]) => {
       const jobId = params.get('id') || queryParams.get('id');
       if (jobId) {
@@ -63,6 +72,23 @@ export class JobFullInformation implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.routeSubscription?.unsubscribe();
     this.stopJob?.();
+    this.stopSidebarJobs?.();
+  }
+
+  private loadSidebarJobs(): void {
+    this.stopSidebarJobs = onValue(ref(db, 'jobs'), (snapshot) => {
+      const data = snapshot.val() as Record<string, Record<string, unknown>> | null;
+      this.sidebarJobs = data ? Object.entries(data).map(([id, job]) => normalizeJobRecord(id, job))
+        .filter((job) => job.status === 'Active') : [];
+      this.sidebarJobs.sort((first, second) => jobCreatedTime(second) - jobCreatedTime(first));
+      this.sidebarLoading = false;
+      this.sidebarError = '';
+      this.cdr.detectChanges();
+    }, () => {
+      this.sidebarLoading = false;
+      this.sidebarError = 'More jobs are unavailable right now. Please try again later.';
+      this.cdr.detectChanges();
+    });
   }
 
   private loadJob(jobId: string): void {
@@ -101,7 +127,12 @@ export class JobFullInformation implements OnInit, OnDestroy {
   }
 
   get displayedFullJobInformation(): string {
-    return this.job?.fullJobInformation || '';
+    const html = this.job?.fullJobInformation || '';
+    if (html !== this.cachedNotification) {
+      this.cachedNotification = html;
+      this.cachedNotificationHtml = notificationHtmlWithColors(html);
+    }
+    return this.cachedNotificationHtml;
   }
 
   plainText(value: string): string {

@@ -1,6 +1,7 @@
 <div class="tiptap-shell">
   <input #imageFileInput type="file" accept="image/*" style="display:none" (change)="onImageFileSelected($event)">
   <div class="tiptap-toolbar">
+    <ng-container *ngIf="!imagesOnly">
     <select
       class="toolbar-select"
       [ngModel]="selectedFontSize"
@@ -118,6 +119,7 @@
       aria-label="Add link">
       <i class="bi bi-link-45deg"></i>
     </button>
+    </ng-container>
 
     <button
       type="button"
@@ -128,6 +130,7 @@
       <i class="bi bi-image"></i>
     </button>
 
+    <ng-container *ngIf="!imagesOnly">
     <select
       class="toolbar-select"
       [ngModel]="selectedTextColor"
@@ -200,6 +203,7 @@
       aria-label="Clear formatting">
       Clear
     </button>
+    </ng-container>
   </div>
 
   <div #editorHost class="tiptap-editor" role="textbox" aria-multiline="true"></div>

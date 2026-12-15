@@ -1,6 +1,8 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { NavigationEnd, PRIMARY_OUTLET, Router, RouterModule } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '../../../config/firebase.config';
 import {
@@ -10,7 +12,7 @@ import {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
@@ -20,7 +22,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isSignedIn = false;
   userEmail = '';
   profileOpen = false;
+  query = '';
+  showSearch = false;
   private stopAuth: (() => void) | null = null;
+  private navigationSubscription: Subscription | null = null;
   readonly categoryRoutePrefix = CATEGORY_ROUTE_PREFIX;
 
   jobTypesOpen = false;
@@ -29,9 +34,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly jobTypeFilters = JOB_TYPE_FILTERS;
   readonly experienceJobFilters = EXPERIENCE_JOB_FILTERS;
 
-  constructor(private cdr: ChangeDetectorRef, private hostElement: ElementRef<HTMLElement>) {}
+  constructor(private cdr: ChangeDetectorRef, private hostElement: ElementRef<HTMLElement>, private router: Router) {}
 
   ngOnInit(): void {
+    this.syncSearchFromUrl();
+    this.navigationSubscription = this.router.events.pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => this.syncSearchFromUrl());
     this.stopAuth = onAuthStateChanged(auth, (user) => {
       this.isSignedIn = Boolean(user);
       this.userEmail = user?.email || '';
@@ -43,6 +51,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopAuth?.();
+    this.navigationSubscription?.unsubscribe();
+  }
+
+  private syncSearchFromUrl(): void {
+    const tree = this.router.parseUrl(this.router.url);
+    this.showSearch = (tree.root.children[PRIMARY_OUTLET]?.segments.length || 0) === 0;
+    this.query = this.showSearch ? tree.queryParamMap.get('q') || '' : '';
+    this.cdr.markForCheck();
+  }
+
+  applySearch(): void {
+    const query = this.query.trim();
+    const tree = this.router.parseUrl(this.router.url);
+    tree.queryParams = { ...tree.queryParams };
+    if (query) tree.queryParams['q'] = query;
+    else delete tree.queryParams['q'];
+    void this.router.navigateByUrl(tree);
   }
 
   toggleCategories(): void {

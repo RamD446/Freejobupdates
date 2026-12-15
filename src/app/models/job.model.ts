@@ -37,6 +37,11 @@ export interface Job {
   updatedDate?: string;
 }
 
+export function jobCreatedTime(job: Job): number {
+  const value = new Date(job.createdDate || '').getTime();
+  return Number.isNaN(value) ? 0 : value;
+}
+
 export function getJobSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'job';
 }

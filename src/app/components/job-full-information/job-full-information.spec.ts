@@ -5,13 +5,15 @@ import { JobFullInformation } from './job-full-information';
 import { Job } from '../../models/job.model';
 
 const listeners = vi.hoisted(() => new Map<string, (snapshot: { val: () => unknown; exists: () => boolean }) => void>());
+const errors = vi.hoisted(() => new Map<string, () => void>());
 
 vi.mock('firebase/database', () => ({
   getDatabase: () => ({}),
   ref: (_db: unknown, path: string) => ({ path }),
-  onValue: (reference: { path: string }, callback: (snapshot: { val: () => unknown; exists: () => boolean }) => void) => {
+  onValue: (reference: { path: string }, callback: (snapshot: { val: () => unknown; exists: () => boolean }) => void, onError?: () => void) => {
     listeners.set(reference.path, callback);
-    return () => listeners.delete(reference.path);
+    if (onError) errors.set(reference.path, onError);
+    return () => { listeners.delete(reference.path); errors.delete(reference.path); };
   },
   runTransaction: async () => ({})
 }));
@@ -19,6 +21,7 @@ vi.mock('firebase/database', () => ({
 describe('Job detail video', () => {
   beforeEach(async () => {
     listeners.clear();
+    errors.clear();
     vi.spyOn(JobFullInformation.prototype, 'ngOnInit').mockImplementation(() => {});
     await TestBed.configureTestingModule({
       imports: [JobFullInformation], providers: [provideRouter([])]
@@ -58,18 +61,16 @@ describe('Job detail video', () => {
     };
     fixture.detectChanges();
     const heading: HTMLElement = fixture.nativeElement.querySelector('.detail-heading');
-    const cards = heading.nextElementSibling as HTMLElement;
     const facts = fixture.nativeElement.querySelector('.publication-card') as HTMLElement;
     expect(heading.textContent).not.toContain('Bank');
     expect(heading.textContent).not.toContain('Recent Walk-ins');
     expect(heading.textContent).not.toContain('Fresher');
-    expect(cards.classList.contains('detail-cards')).toBe(true);
-    expect(cards.querySelector('.detail-date-card')).toBeNull();
-    expect(cards.textContent).not.toContain('Walk-in date:');
-    expect(cards.textContent).not.toContain('5 Posts');
-    const actions = cards.querySelector('.detail-actions-card') as HTMLElement;
+    expect(heading.querySelector('.detail-date-card')).toBeNull();
+    expect(heading.textContent).not.toContain('Walk-in date:');
+    expect(heading.textContent).not.toContain('5 Posts');
+    const actions = heading.querySelector('.detail-heading-actions') as HTMLElement;
     expect(actions.querySelector('button[aria-label="Share job"]')).not.toBeNull();
-    expect(actions.querySelector('.detail-whatsapp-link')?.textContent).toContain('Job alerts');
+    expect(actions.querySelector('a[aria-label="Follow job alerts on WhatsApp"]')).not.toBeNull();
     expect(actions.textContent).not.toContain('Apply by:');
     expect(heading.textContent).not.toContain('FreeJobUpdates - Team');
     expect(facts.previousElementSibling?.classList.contains('important-links-section')).toBe(true);
@@ -143,19 +144,50 @@ describe('Job detail video', () => {
     expect(element.textContent).not.toContain('JOB GLANCE');
   });
 
-  it('does not render other jobs or recommendations', () => {
+  it('loads the three sidebar cards with active jobs in newest-first order', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
     component.loading = false;
     component.job = {
       id: 'current', title: 'Current job', company: 'Bank', description: '', createdDate: ''
     };
+    component['loadSidebarJobs']();
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    listeners.get('jobs')!({
+      val: () => ({
+        old: { title: 'Older opening', company: 'Bank', jobType: 'Current Openings', createdDate: '2024-01-01' },
+        current: { title: 'Current job', company: 'Bank', jobType: 'Current Openings', createdDate: '2026-01-01', lastDateToApply: today },
+        walk: { title: 'Walk-in job', company: 'Company', jobType: 'Recent Walk-ins', createdDate: '2025-01-01' },
+        inactive: { title: 'Hidden job', company: 'Company', status: 'Inactive', jobType: 'Current Openings', createdDate: '2027-01-01', lastDateToApply: today }
+      }),
+      exists: () => true
+    });
     fixture.detectChanges();
-
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('.jobs-sidebar')).toBeNull();
+    const sidebar = element.querySelector('.detail-sidebar .jobs-sidebar')!;
+    expect(sidebar.querySelector('#expiring-jobs')?.textContent).toContain('Current job');
+    expect(sidebar.querySelector('#walk-ins')?.textContent).toContain('Walk-in job');
+    const currentTitles = [...sidebar.querySelectorAll('#current-openings .sidebar-job strong')].map((item) => item.textContent?.trim());
+    expect(currentTitles).toEqual(['Current job', 'Older opening']);
+    expect(sidebar.textContent).not.toContain('Hidden job');
+    expect(sidebar.querySelector('#walk-ins a.sidebar-job')?.getAttribute('href')).toContain('id=walk');
     expect(element.querySelector('.notification-heading')).toBeNull();
     expect(element.querySelector('.popular-companies')).toBeNull();
+    component.ngOnDestroy();
+    expect(listeners.has('jobs')).toBe(false);
+  });
+
+  it('shows an error instead of empty cards if the sidebar cannot load', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    const component = fixture.componentInstance;
+    component.loading = false;
+    component.job = { id: 'current', title: 'Current job', company: 'Bank', description: '', createdDate: '' };
+    component['loadSidebarJobs']();
+    errors.get('jobs')!();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.detail-sidebar [role="alert"]')?.textContent).toContain('More jobs are unavailable');
+    expect(fixture.nativeElement.querySelector('app-job-sidebar')).toBeNull();
   });
 
   it('shows the full information without inserting links to other jobs', () => {
@@ -168,7 +200,8 @@ describe('Job detail video', () => {
     };
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('.detail-information-heading h2')?.textContent).toBe('Full job information');
+    expect(element.querySelector('.detail-information-heading')).toBeNull();
+    expect(element.querySelector('.full-job-information')?.textContent).toContain('More details');
     expect(element.querySelector('.notification-heading')).toBeNull();
     expect(element.querySelector('.jobs-sidebar')).toBeNull();
   });
@@ -184,9 +217,62 @@ describe('Job detail video', () => {
     fixture.detectChanges();
 
     const notification = [...fixture.nativeElement.querySelectorAll('.detail-section')]
-      .find((section: Element) => section.querySelector('.detail-information-heading h2')?.textContent?.includes('Full job information'))
+      .find((section: Element) => section.querySelector('.full-job-information'))
       ?.querySelector('.rich-text');
     expect(notification.querySelector('strong')?.textContent).toBe('full notification');
+  });
+
+  it.each([
+    ['#111827', 'rgb(17, 24, 39)'],
+    ['#2563eb', 'rgb(37, 99, 235)'],
+    ['#dc2626', 'rgb(220, 38, 38)'],
+    ['#15803d', 'rgb(21, 128, 61)'],
+    ['#475569', 'rgb(71, 85, 105)']
+  ])('renders the editor text color %s after sanitization', (color, expected) => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    fixture.componentInstance.loading = false;
+    fixture.componentInstance.job = {
+      id: 'colored', title: 'Role', company: 'Bank', description: '', createdDate: '',
+      fullJobInformation: `<p><span style="color: ${color}">Colored text</span></p>`
+    };
+    fixture.detectChanges();
+    const text = fixture.nativeElement.querySelector('.full-job-information span') as HTMLElement;
+    expect(text.textContent).toBe('Colored text');
+    expect(getComputedStyle(text).color).toBe(expected);
+  });
+
+  it.each([
+    ['#fde68a', 'rgb(253, 230, 138)'],
+    ['#bae6fd', 'rgb(186, 230, 253)'],
+    ['#fecdd3', 'rgb(254, 205, 211)'],
+    ['#bbf7d0', 'rgb(187, 247, 208)']
+  ])('renders the editor highlight color %s with text color', (background, expected) => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    fixture.componentInstance.loading = false;
+    fixture.componentInstance.job = {
+      id: 'highlighted', title: 'Role', company: 'Bank', description: '', createdDate: '',
+      fullJobInformation: `<p><span style="color: #dc2626; background-color: ${background}">Highlighted text</span></p>`
+    };
+    fixture.detectChanges();
+    const text = fixture.nativeElement.querySelector('.full-job-information span') as HTMLElement;
+    expect(getComputedStyle(text).backgroundColor).toBe(expected);
+    expect(getComputedStyle(text).color).toBe('rgb(220, 38, 38)');
+  });
+
+  it('sanitizes unsafe notification HTML while retaining supported colors', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    fixture.componentInstance.loading = false;
+    fixture.componentInstance.job = {
+      id: 'unsafe', title: 'Role', company: 'Bank', description: '', createdDate: '',
+      fullJobInformation: '<p><span style="color: rgb(220, 38, 38)" onclick="alert(1)">Red</span><a href="javascript:alert(1)">Link</a><script>alert(1)</script></p>'
+    };
+    fixture.detectChanges();
+    const content = fixture.nativeElement.querySelector('.full-job-information') as HTMLElement;
+    const red = content.querySelector('span')!;
+    expect(getComputedStyle(red).color).toBe('rgb(220, 38, 38)');
+    expect(red.hasAttribute('onclick')).toBe(false);
+    expect(content.querySelector('script')).toBeNull();
+    expect(content.querySelector('a')?.getAttribute('href')).not.toBe('javascript:alert(1)');
   });
 
   it('does not display legacy Telugu full notification content', () => {
@@ -219,7 +305,7 @@ describe('Job detail video', () => {
 
     const element: HTMLElement = fixture.nativeElement;
     const moreInformation = [...element.querySelectorAll('.detail-section')]
-      .find((section) => section.querySelector('.detail-information-heading h2')?.textContent === 'Full job information');
+      .find((section) => section.querySelector('.full-job-information'));
     const linksSection = element.querySelector('.important-links-section');
     expect(moreInformation?.nextElementSibling).toBe(linksSection);
     const table = element.querySelector('.important-links-table');

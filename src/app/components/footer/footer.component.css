@@ -2,11 +2,8 @@
 .footer-container { margin: 0 auto; max-width: 1180px; padding: 38px 28px 16px; }
 .footer-grid { display: grid; gap: 42px; grid-template-columns: 1.15fr 1fr 1fr; padding-bottom: 30px; }
 .footer-grid section { display: grid; align-content: start; gap: 10px; }
-.footer-brand { align-items: center; color: #fff; display: inline-flex; font-size: 16px; font-weight: 750; gap: 10px; text-decoration: none; width: fit-content; }
-.footer-brand-mark { align-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 5px; color: #cde7fb; display: inline-flex; height: 34px; justify-content: center; width: 36px; }
-.footer-grid p { color: #a9bacb; font-size: 12px; line-height: 1.6; margin: 2px 0 0; max-width: 270px; }
 .footer-title { color: #fff; font-size: 13px; font-weight: 700; margin: 0 0 3px; }
-.footer-grid section > a:not(.footer-brand) { align-items: center; color: #b7c6d5; display: inline-flex; font-size: 11px; gap: 8px; text-decoration: none; width: fit-content; }
+.footer-grid section > a { align-items: center; color: #b7c6d5; display: inline-flex; font-size: 11px; gap: 8px; text-decoration: none; width: fit-content; }
 .footer-grid section > a:hover { color: #fff; }
 .footer-category-group summary { align-items: center; border-bottom: 1px solid rgba(210,225,240,.16); color: #d3deea; cursor: pointer; display: flex; font-size: 11px; justify-content: space-between; list-style: none; min-height: 30px; }
 .footer-category-group summary::-webkit-details-marker { display: none; }

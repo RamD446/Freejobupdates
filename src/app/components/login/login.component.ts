@@ -30,7 +30,7 @@ interface SavedPrompt {
   description: string;
 }
 
-const DEFAULT_CREATED_BY = 'Freejobinfoartmation -team';
+const DEFAULT_CREATED_BY = 'yalla ramana';
 const CAREER_COLUMNS = ['Company Name', 'Official URL', 'Sector', 'Government Type', 'State'] as const;
 const EXCEL_CELL_LIMIT = 32767;
 
@@ -49,15 +49,10 @@ function thumbnailColumn(index: number): string {
   return index === 0 ? 'Job thumbnail image' : `Job thumbnail image ${index + 1}`;
 }
 
-const JOB_ICONS = [
-  ['bi-bank', 'Bank'], ['bi-mortarboard-fill', 'Education'], ['bi-people-fill', 'People'], ['bi-globe', 'Global'],
-  ['bi-gear-fill', 'Engineering'], ['bi-heart-pulse-fill', 'Healthcare'], ['bi-laptop', 'Laptop'], ['bi-code-slash', 'Code']
-].map(([id, label]) => ({ id, label }));
-
 function emptyDraft(): Job {
   return {
     id: '', title: '', company: '', companyImage: '', jobThumbnailImage: '',
-    jobType: 'Current Openings', location: '', status: 'Active', experience: '', totalPosts: null, fullInformationTableFormat: '',
+    jobType: 'Current Openings', location: 'All India', status: 'Active', experience: '', totalPosts: null, fullInformationTableFormat: '',
     fullJobInformation: '', walkInDate: '', walkInEndDate: '', lastDateToApply: '', description: '',
     companyOfficialUrl: '', otherLink: '', applyPdfLink: '', youtubeUrl: '', createdBy: DEFAULT_CREATED_BY, createdDate: ''
   };
@@ -123,11 +118,9 @@ export class LoginComponent implements OnInit, OnDestroy {
   draft = emptyDraft();
   thumbnailLoading = false;
   titleError = false;
-  jobIconError = false;
   editingId: string | null = null;
   formOpen = false;
   saving = false;
-  companySearchOpen = false;
   importing = false;
   notice = '';
   shareMessage = '';
@@ -135,7 +128,6 @@ export class LoginComponent implements OnInit, OnDestroy {
   jobTypes = JOB_TYPES;
   readonly currentOpeningLocations = ['All India', 'Andhra Pradesh', 'Telangana'];
   readonly walkInLocations = ['Hyderabad', 'Visakhapatnam', 'Bengaluru'];
-  jobIcons = JOB_ICONS;
   private stopAuth: (() => void) | null = null;
   private stopJobs: (() => void) | null = null;
   private stopCareers: (() => void) | null = null;
@@ -284,36 +276,6 @@ export class LoginComponent implements OnInit, OnDestroy {
   get availableTopJobs(): Job[] {
     const selectedIds = new Set(this.selectedTopJobs.map((job) => job.id));
     return this.jobs.filter((job) => !selectedIds.has(job.id));
-  }
-
-  get companyOptions(): string[] {
-    const companyNames = this.careerLinks.map((link) => link.companyName.trim()).filter(Boolean);
-    if (this.editingId && this.draft.company.trim()) companyNames.push(this.draft.company.trim());
-    return [...new Set(companyNames)]
-      .sort((first, second) => first.localeCompare(second));
-  }
-
-  get filteredCompanyOptions(): string[] {
-    const query = this.draft.company.trim().toLocaleLowerCase();
-    return this.companyOptions.filter((companyName) => companyName.toLocaleLowerCase().includes(query));
-  }
-
-  selectCompany(companyName: string): void {
-    this.draft.company = companyName;
-    this.draft.companyOfficialUrl = this.careerLinks.find((link) =>
-      link.companyName.trim().toLocaleLowerCase() === companyName.trim().toLocaleLowerCase()
-    )?.officialUrl.trim() || '';
-    this.companySearchOpen = false;
-  }
-
-  onCompanyInput(event: Event): void {
-    this.companySearchOpen = true;
-    const target = event.currentTarget;
-    if (!(target instanceof HTMLInputElement)) return;
-    const companyName = target.value.trim().toLocaleLowerCase();
-    this.draft.companyOfficialUrl = this.careerLinks.find((link) =>
-      link.companyName.trim().toLocaleLowerCase() === companyName
-    )?.officialUrl.trim() || '';
   }
 
   get selectedTopJobs(): Job[] {
@@ -676,7 +638,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.thumbnailLoading = false;
     this.draft = emptyDraft();
     this.titleError = false;
-    this.jobIconError = false;
     this.editingId = null;
     this.formOpen = true;
     this.dismissNotice();
@@ -689,7 +650,9 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   onJobTypeChange(): void {
-    if (this.draft.location && !this.jobLocationOptions.includes(this.draft.location)) this.draft.location = '';
+    if (!this.draft.location || !this.jobLocationOptions.includes(this.draft.location)) {
+      this.draft.location = this.draft.jobType === 'Current Openings' ? 'All India' : '';
+    }
   }
 
   startEdit(job: Job): void {
@@ -701,10 +664,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.draft = {
       ...emptyDraft(), ...editableJob,
       companyImage: job.companyImage || '',
-      experience: job.experience || ''
+      experience: job.experience || '',
+      location: job.location || ''
     };
     this.titleError = false;
-    this.jobIconError = false;
     this.editingId = job.id;
     this.formOpen = true;
     this.dismissNotice();
@@ -745,11 +708,6 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
     this.titleError = false;
-    if (!this.jobIcons.some((icon) => icon.id === this.draft.jobIcon)) {
-      this.jobIconError = true;
-      return;
-    }
-    this.jobIconError = false;
     if (this.draft.jobType === 'Recent Walk-ins' && !validWalkInRange(this.draft.walkInDate || '', this.draft.walkInEndDate || '')) {
       this.showNotice('Enter a walk-in start date and an end date on or after it.', 'error');
       return;

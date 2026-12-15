@@ -4,14 +4,6 @@ import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import { HeaderComponent } from './header.component';
 
-vi.mock('firebase/auth', () => ({
-  getAuth: () => ({}),
-  browserLocalPersistence: {},
-  setPersistence: async () => {},
-  onAuthStateChanged: (_auth: unknown, callback: (user: null) => void) => { callback(null); return () => {}; },
-  signOut: async () => {}
-}));
-
 @Component({ template: '' })
 class CategoryPage {}
 
@@ -23,8 +15,7 @@ describe('Header category menu', () => {
       providers: [provideRouter([
         { path: '', component: CategoryPage },
         { path: 'latest-notifications', component: CategoryPage },
-        { path: 'jobcategories/:category', component: CategoryPage },
-        { path: 'article/:title', component: CategoryPage }
+        { path: 'jobcategories/:category', component: CategoryPage }
       ])]
     }).compileComponents();
   });
@@ -49,51 +40,12 @@ describe('Header category menu', () => {
     expect(element.querySelector('.category-drawer')?.classList.contains('open')).toBe(true);
   });
 
-  it('shows an accessible header search control', () => {
+  it('does not show a header search control', () => {
     const fixture = TestBed.createComponent(HeaderComponent);
-    fixture.componentInstance.showSearch = true;
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('button[aria-label="Search jobs"]')).not.toBeNull();
-    expect(element.querySelector('input[type="search"]#job-search')).not.toBeNull();
-  });
-
-  it('shows search only on home and keeps home query parameters in sync', async () => {
-    vi.mocked(HeaderComponent.prototype.ngOnInit).mockRestore();
-    const router = TestBed.inject(Router);
-    await router.navigateByUrl('/?q=Analyst&extra=keep');
-    const fixture = TestBed.createComponent(HeaderComponent);
-    fixture.detectChanges();
-    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(input.value).toBe('Analyst');
-    input.value = '  Engineer  ';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    fixture.nativeElement.querySelector('form.header-search').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await fixture.whenStable();
-    expect(router.url).toBe('/?q=Engineer&extra=keep');
-
-    await router.navigateByUrl('/?q=Bank');
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(input.value).toBe('Bank');
-    input.value = '   ';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    fixture.nativeElement.querySelector('form.header-search').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await fixture.whenStable();
-    expect(router.url).toBe('/');
-
-    await router.navigateByUrl('/jobcategories/career?q=Analyst');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('input[type="search"]')).toBeNull();
-    await router.navigateByUrl('/article/role?id=existing');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('input[type="search"]')).toBeNull();
-    await router.navigateByUrl('/?q=New%20role');
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('input[type="search"]').value).toBe('New role');
+    expect(element.querySelector('[aria-label="Search jobs"]')).toBeNull();
+    expect(element.querySelector('input[type="search"]')).toBeNull();
   });
 
   it('expands and collapses the six job type links', () => {

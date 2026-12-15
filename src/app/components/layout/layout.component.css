@@ -39,7 +39,7 @@
     z-index: 1000;
   }
 
-  .mobile-bottom-nav a, .mobile-bottom-nav button {
+  .mobile-bottom-nav a {
     align-items: center;
     border-radius: 6px;
     color: #fff;
@@ -54,14 +54,12 @@
     text-decoration: none;
   }
 
-  .mobile-bottom-nav button { background: transparent; border: 0; cursor: pointer; font-family: inherit; padding: 0; }
-
-  .mobile-bottom-nav a i, .mobile-bottom-nav button i {
+  .mobile-bottom-nav a i {
     font-size: 16px;
     line-height: 1;
   }
 
-  .mobile-bottom-nav a:focus-visible, .mobile-bottom-nav button:focus-visible {
+  .mobile-bottom-nav a:focus-visible {
     outline: 2px solid #fff;
     outline-offset: -2px;
   }

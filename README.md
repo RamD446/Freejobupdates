@@ -22,8 +22,6 @@ which uses `/latest-notifications`. The legacy `/last-notification` and
 `/jobcategories/current-openings` URLs remain supported. The six job types are Current Openings, Upcoming Jobs,
 Career, Syllabus, Results, and Recent Walk-ins.
 Searches use the `q` query parameter and can be combined with a category. The
-header search is available on the home page; the mobile Search button opens
-home if needed and focuses the header field. The
 main job card labels the current category or search results and shows job
 linked titles with posted dates in a table. It shows pagination
 in its footer when more than one page is available. The
@@ -45,7 +43,6 @@ Text and highlight colors selected in the full-notification editor appear on job
 The header menu and footer Quick links show All latest notifications, an
 expandable Job types group with the six options, and an expandable Fresher &
 experienced jobs group.
-The first footer column contains a compact About Free Job Updates card.
 The experience group offers Fresher, Experienced, and Fresher & Experienced;
 the last option requires both experience types, and these filters cover all job
 types. Official Career Links and footer Publisher sign in remain available.

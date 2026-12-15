@@ -163,6 +163,26 @@ describe('Home category routes', () => {
     expect(component.appliedQuery).toBe('Analyst');
   });
 
+  it('searches from the home form and preserves other query parameters', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/?extra=keep', HomeComponent);
+    await harness.fixture.whenStable();
+    component.loading = false;
+    component.jobs = [currentJob, careerJob];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+
+    const input = harness.routeNativeElement!.querySelector('input#job-search') as HTMLInputElement;
+    input.value = ' Analyst ';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    harness.routeNativeElement!.querySelector('form.home-search-bar')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/?extra=keep&q=Analyst');
+    expect(component.filteredJobs.map((job) => job.id)).toEqual(['current']);
+  });
+
   it('shows Top 6 only on the unfiltered home page and hides them for category or search', async () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, visible] of [
@@ -183,7 +203,7 @@ describe('Home category routes', () => {
     }
   });
 
-  it('places social links above Top 6 and the job listings', async () => {
+  it('places search and social links above Top 6 and the job listings', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -192,18 +212,18 @@ describe('Home category routes', () => {
     harness.detectChanges();
 
     const column = harness.routeNativeElement!.querySelector('.jobs-column')!;
-    expect(column.querySelector('.top-jobs-heading')).toBeNull();
-    expect(column.querySelector('.top-jobs-section')?.getAttribute('aria-label')).toBe('Featured jobs');
+    expect(column.querySelector('.top-jobs-heading')?.textContent?.trim()).toBe('Trending Notifications');
+    expect(column.querySelector('.trending-icon')?.getAttribute('aria-hidden')).toBe('true');
     expect([...column.children].map((element) => element.classList[0]))
       .toEqual(['home-actions', 'top-jobs-section', 'job-listings-card']);
     expect([...column.querySelector('.home-actions')!.children].map((element) => element.classList[0]))
-      .toEqual(['home-social-links']);
+      .toEqual(['search-bar', 'home-social-links']);
     const whatsapp = column.querySelector<HTMLAnchorElement>('.whatsapp-follow-card')!;
-    expect(whatsapp.textContent?.trim()).toBe('Follow');
+    expect(whatsapp.textContent?.trim()).toBe('Join job group');
     expect(whatsapp.getAttribute('href')).toBe('https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p');
     expect(whatsapp.querySelector('.bi-whatsapp')?.getAttribute('aria-hidden')).toBe('true');
     const youtube = column.querySelector<HTMLAnchorElement>('.youtube-videos-link')!;
-    expect(youtube.textContent?.trim()).toBe('Watch');
+    expect(youtube.textContent?.trim()).toBe('Watch job videos');
     expect(youtube.getAttribute('href')).toBe('https://www.youtube.com/@TheIQPower03');
     expect(youtube.querySelector('.bi-youtube')?.getAttribute('aria-hidden')).toBe('true');
   });

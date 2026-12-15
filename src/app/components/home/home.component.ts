@@ -1,9 +1,11 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { get, onValue, ref } from 'firebase/database';
 import { combineLatest, Subscription } from 'rxjs';
 import { db } from '../../../config/firebase.config';
+import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 import {
@@ -14,7 +16,7 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, PageLoaderComponent, JobSidebarComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, PageLoaderComponent, JobSidebarComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css', '../shared/post-count.css']
 })
@@ -25,6 +27,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   loading = true;
   isCategoryPage = false;
   error = '';
+  query = '';
   appliedQuery = '';
   filter = 'All jobs';
   page = 1;
@@ -41,7 +44,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.routeSubscription = combineLatest([this.route.paramMap, this.route.queryParamMap, this.route.data]).subscribe(([routeParams, params, data]) => {
       const routeCategory = typeof data['category'] === 'string' ? data['category'] : null;
       this.isCategoryPage = routeParams.has('category') || routeCategory !== null;
-      this.appliedQuery = (params.get('q') || '').trim();
+      this.query = params.get('q') || '';
+      this.appliedQuery = this.query.trim();
       const category = routeParams.get('category') || routeCategory || params.get('category');
       this.activeCategory = JOB_FILTER_CATEGORIES.find((item) => item.slug === category);
       if (!this.activeCategory && category) {
@@ -125,6 +129,16 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (this.appliedQuery) return 'Search results';
     if (this.activeCategory) return this.activeCategory.label;
     return this.filter;
+  }
+
+  applySearch(): void {
+    this.appliedQuery = this.query.trim();
+    this.page = 1;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: this.appliedQuery || null },
+      queryParamsHandling: 'merge'
+    });
   }
 
   selectFilter(filter: string): void {

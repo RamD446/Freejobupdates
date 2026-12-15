@@ -13,11 +13,6 @@
 .brand-domain { color: #00675d; }
 .brand-subtitle { color: #183566; font-size: 9px; font-weight: 600; line-height: 1; }
 .brand:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.header-search { align-items: center; background: #fff; border: 1px solid #dce5f4; border-radius: 6px; display: flex; flex: 1 1 300px; margin: 0 24px; max-width: 500px; min-width: 0; padding: 2px; }
-.header-search:focus-within { outline: 2px solid #c9e6ff; outline-offset: 2px; }
-.header-search input { background: transparent; border: 0; color: #233357; flex: 1; font: inherit; font-size: 14px; min-height: 30px; min-width: 0; outline: 0; padding: 0 8px; }
-.header-search button { align-items: center; background: #1745b8; border: 0; border-radius: 4px; color: #fff; cursor: pointer; display: inline-flex; height: 30px; justify-content: center; width: 36px; }
-.header-search button:hover { background: #123691; }
 .header-icon-button { align-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.27); border-radius: 4px; color: #fff; cursor: pointer; display: inline-flex; height: 36px; justify-content: center; width: 36px; }
 .header-icon-button i { font-size: 17px; }
 .header-menu-button { flex-shrink: 0; }
@@ -50,4 +45,4 @@
 .category-submenu { border-left: 1px solid #cbd9ea; margin: 2px 0 6px 17px; padding-left: 8px; }
 .category-drawer .category-submenu a { font-size: 12px; gap: 8px; justify-content: flex-start; min-height: 32px; padding: 4px 8px; }
 .category-submenu a::before { background: #8ca5c2; border-radius: 50%; content: ''; flex: 0 0 4px; height: 4px; }
-@media (max-width: 600px) { .site-header-main { flex-wrap: wrap; height: auto; min-height: 58px; padding: 8px 14px; } .header-brand-group { order: 1; } .header-actions { order: 2; } .header-search { flex: 1 0 100%; margin: 8px 0 0; max-width: none; order: 3; } .header-search input { font-size: 16px; } .header-brand-group, .header-actions { gap: 8px; } .brand { min-height: 34px; gap: 4px; padding: 3px 6px; } .brand-icon { font-size: 18px; } .brand-name { font-size: 12px; } .brand-subtitle { font-size: 8px; } .header-login-link, .header-icon-button { height: 36px; width: 36px; } }
+@media (max-width: 600px) { .site-header-main { height: 58px; padding: 0 14px; } .header-brand-group, .header-actions { gap: 8px; } .brand { min-height: 34px; gap: 4px; padding: 3px 6px; } .brand-icon { font-size: 18px; } .brand-name { font-size: 12px; } .brand-subtitle { font-size: 8px; } .header-login-link, .header-icon-button { height: 36px; width: 36px; } }

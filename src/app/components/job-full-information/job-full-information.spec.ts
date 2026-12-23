@@ -49,7 +49,7 @@ describe('Job detail video', () => {
     expect(fixture.nativeElement.querySelector('.popular-companies')).toBeNull();
   });
 
-  it('shows publication details after important links rather than in the header', () => {
+  it('shows actions beside the title and publication details below without a breadcrumb', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
     component.loading = false;
@@ -61,28 +61,43 @@ describe('Job detail video', () => {
     };
     fixture.detectChanges();
     const heading: HTMLElement = fixture.nativeElement.querySelector('.detail-heading');
-    const facts = fixture.nativeElement.querySelector('.publication-card') as HTMLElement;
+    const facts = heading.querySelector('.detail-publication') as HTMLElement;
     expect(heading.textContent).not.toContain('Bank');
     expect(heading.textContent).not.toContain('Recent Walk-ins');
     expect(heading.textContent).not.toContain('Fresher');
     expect(heading.querySelector('.detail-date-card')).toBeNull();
     expect(heading.textContent).not.toContain('Walk-in date:');
     expect(heading.textContent).not.toContain('5 Posts');
+    expect(fixture.nativeElement.querySelector('.breadcrumbs')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.publication-card')).toBeNull();
     const actions = heading.querySelector('.detail-heading-actions') as HTMLElement;
-    expect(actions.querySelector('button[aria-label="Share job"]')).not.toBeNull();
-    expect(actions.querySelector('a[aria-label="Follow job alerts on WhatsApp"]')).not.toBeNull();
+    const titleRow = heading.firstElementChild;
+    expect(titleRow?.firstElementChild?.tagName).toBe('H1');
+    expect(titleRow?.lastElementChild).toBe(actions);
+    expect(titleRow?.nextElementSibling).toBe(facts);
+    const share = actions.querySelector('button[aria-label="Share job"]') as HTMLButtonElement;
+    expect(share).not.toBeNull();
+    const follow = actions.querySelector('a[aria-label="Follow job alerts on WhatsApp"]') as HTMLAnchorElement;
+    expect(share.querySelector('span')?.textContent).toBe('Share');
+    expect(follow.querySelector('span')?.textContent).toBe('Follow');
+    expect(share.lastElementChild?.classList.contains('bi-share')).toBe(true);
+    expect(follow.lastElementChild?.classList.contains('bi-whatsapp')).toBe(true);
+    const shareJob = vi.spyOn(component, 'shareJob').mockResolvedValue();
+    share.click();
+    expect(shareJob).toHaveBeenCalledOnce();
     expect(actions.textContent).not.toContain('Apply by:');
-    expect(heading.textContent).not.toContain('FreeJobUpdates - Team');
-    expect(facts.previousElementSibling?.classList.contains('important-links-section')).toBe(true);
-    expect([...facts.querySelectorAll('tbody th')].map((cell) => cell.textContent?.trim()))
-      .toEqual(['Published by', 'Created date']);
-    expect(facts?.textContent).toContain('6 December 2026');
-    expect(facts?.textContent).toContain('FreeJobUpdates - Team');
+    expect([...facts.querySelectorAll('div')].map((cell) => cell.textContent?.trim()))
+      .toEqual(['Created date: 6 December 2026', 'Posted by: FreeJobUpdates - Team']);
+    expect(facts.querySelector('.bi-calendar-event-fill')?.getAttribute('aria-hidden')).toBe('true');
+    expect(facts.querySelector('.bi-person-fill')?.getAttribute('aria-hidden')).toBe('true');
+    expect([...facts.querySelectorAll('.visually-hidden')].map((label) => label.textContent?.trim()))
+      .toEqual(['Created date:', 'Posted by:']);
+    expect(facts.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-06');
     expect(heading.textContent).not.toContain('Posted:');
     component.job.createdBy = '';
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(facts.textContent).not.toContain('Published by');
+    expect(facts.textContent).not.toContain('Posted by');
     expect(facts.textContent).toContain('6 December 2026');
   });
 

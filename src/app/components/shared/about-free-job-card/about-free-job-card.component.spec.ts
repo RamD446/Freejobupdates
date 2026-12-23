@@ -37,6 +37,11 @@ describe('Free Job Updates card visibility', () => {
     expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
     fixture.componentInstance.isCategoryPage = false;
     expect(update(fixture).querySelector('.about-free-job-card')).not.toBeNull();
+    fixture.componentInstance.error = 'Could not load jobs';
+    const errorPage = update(fixture);
+    expect(errorPage.querySelector('.home-load-error')?.textContent).toContain('Could not load jobs');
+    expect(errorPage.querySelector('.browse-layout > app-about-free-job-card .about-free-job-card')).not.toBeNull();
+    expect(errorPage.querySelector('.job-listings-card')).toBeNull();
   });
 
   it('does not show the card on a job details page', () => {

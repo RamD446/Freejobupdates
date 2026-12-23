@@ -15,37 +15,68 @@ describe('Header category menu', () => {
       providers: [provideRouter([
         { path: '', component: CategoryPage },
         { path: 'latest-notifications', component: CategoryPage },
-        { path: 'jobcategories/:category', component: CategoryPage }
+        { path: 'jobcategories/:category', component: CategoryPage },
+        { path: 'article/:title', component: CategoryPage },
+        { path: 'login', component: CategoryPage }
       ])]
     }).compileComponents();
   });
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('shows the menu beside the account and opens the category drawer', () => {
+  it('shows the menu before search and account and opens the category drawer', () => {
     const fixture = TestBed.createComponent(HeaderComponent);
     fixture.componentInstance.authLoading = false;
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    const link = element.querySelector<HTMLAnchorElement>('.brand')!;
     const button = element.querySelector<HTMLButtonElement>('.header-menu-button')!;
-    expect(link.getAttribute('aria-label')).toBe('Free Job Updates home');
-    expect(link.querySelector('.brand-name')?.textContent?.trim()).toBe('FreeJobUpdates.com');
-    expect(link.querySelector('img')).toBeNull();
-    expect(button.parentElement?.classList.contains('header-actions')).toBe(true);
-    expect(button.nextElementSibling?.classList.contains('header-account')).toBe(true);
+    const home = button.nextElementSibling as HTMLAnchorElement;
+    expect(home.getAttribute('aria-label')).toBe('Free Job Updates home');
+    expect(home.querySelector('img')?.getAttribute('src')).toBe('assets/images/logo.png');
+    expect(home.getAttribute('href')).toBe('/');
+    expect(home.nextElementSibling?.classList.contains('header-search-bar')).toBe(true);
+    expect(home.nextElementSibling?.nextElementSibling?.classList.contains('header-account')).toBe(true);
     button.click();
     fixture.detectChanges();
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(element.querySelector('.category-drawer')?.classList.contains('open')).toBe(true);
   });
 
-  it('does not show a header search control', () => {
+  it('shows a header search control', () => {
     const fixture = TestBed.createComponent(HeaderComponent);
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('[aria-label="Search jobs"]')).toBeNull();
-    expect(element.querySelector('input[type="search"]')).toBeNull();
+    expect(element.querySelector('[aria-label="Search jobs"]')).not.toBeNull();
+    expect(element.querySelector('input[type="search"]')).not.toBeNull();
+  });
+
+  it('shows search only on the home page as routes change', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(HeaderComponent);
+    for (const [url, visible] of [
+      ['/?q=Analyst', true],
+      ['/article/example?id=123', false],
+      ['/latest-notifications', false],
+      ['/jobcategories/career', false],
+      ['/login', false],
+      ['/', true]
+    ] as const) {
+      await router.navigateByUrl(url);
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.header-search-bar') !== null, url).toBe(visible);
+    }
+  });
+
+  it('searches from the home page', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    const fixture = TestBed.createComponent(HeaderComponent);
+    fixture.componentInstance.query = 'Analyst';
+    fixture.detectChanges();
+    fixture.componentInstance.applySearch();
+    await fixture.whenStable();
+    expect(router.url).toBe('/?q=Analyst');
   });
 
   it('expands and collapses the six job type links', () => {

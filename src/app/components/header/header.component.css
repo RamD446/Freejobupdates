@@ -1,18 +1,15 @@
 :host { display: block; position: sticky; top: 0; z-index: 20; }
 .site-header { background: #1d4ed8; box-shadow: 0 3px 12px rgba(30, 64, 175, .18); color: #fff; }
-.site-header-main { align-items: center; display: flex; height: 56px; justify-content: space-between; margin: 0 auto; max-width: 1180px; padding: 0 28px; }
-.header-brand-group, .header-actions, .brand { align-items: center; display: flex; gap: 10px; }
-.header-brand-group { min-width: 0; }
-.brand { background: #fff; border-radius: 6px; gap: 6px; min-height: 40px; padding: 4px 8px; text-decoration: none; }
-.brand-icon { color: #1252d6; font-size: 20px; line-height: 1; }
-.brand-text { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
-.brand-name { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
-.brand-free { color: #1238bf; }
-.brand-job { color: #bd4d00; }
-.brand-updates { color: #620b80; }
-.brand-domain { color: #00675d; }
-.brand-subtitle { color: #183566; font-size: 9px; font-weight: 600; line-height: 1; }
-.brand:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.site-header-main { align-items: center; display: grid; gap: 8px; grid-template-columns: 36px auto minmax(0, 1fr) 36px; height: 58px; margin: 0 auto; max-width: 1180px; padding: 0 14px; }
+.header-menu-button { grid-column: 1; grid-row: 1; }
+.header-home-link { display: flex; grid-column: 2; grid-row: 1; }
+.header-home-link img { display: block; height: 36px; object-fit: contain; width: 36px; }
+.header-home-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.header-search-bar { align-items: center; background: #fff; border: 1px solid #fff; border-radius: 4px; display: flex; grid-column: 3; grid-row: 1; justify-self: end; max-width: 180px; min-width: 0; overflow: hidden; width: 100%; }
+.header-search-bar input { background: #fff; border: 0; color: #233357; flex: 1; font: inherit; font-size: 14px; height: 34px; min-width: 0; outline: 0; padding: 0 9px; }
+.header-search-bar:focus-within { border-color: #bfdbfe; box-shadow: 0 0 0 2px rgba(191,219,254,.45); }
+.header-search-bar button { align-items: center; background: #4058b8; border: 0; border-radius: 0; color: #fff; cursor: pointer; display: inline-flex; height: 34px; justify-content: center; width: 40px; }
+.header-search-bar button i { font-size: 14px; }
 .header-icon-button { align-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.27); border-radius: 4px; color: #fff; cursor: pointer; display: inline-flex; height: 36px; justify-content: center; width: 36px; }
 .header-icon-button i { font-size: 17px; }
 .header-menu-button { flex-shrink: 0; }
@@ -20,7 +17,7 @@
 .header-icon-button:hover, .header-icon-button[aria-expanded='true'] { background: rgba(255,255,255,.18); }
 .header-login-link { align-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.27); border-radius: 3px; color: #fff; display: inline-flex; font-size: 17px; height: 36px; justify-content: center; text-decoration: none; width: 36px; }
 .header-login-link:hover { background: rgba(255,255,255,.18); color: #fff; }
-.header-account { position: relative; }
+.header-account { grid-column: 4; grid-row: 1; position: relative; }
 .profile-menu { background: #fff; border: 1px solid #d9e0e7; border-radius: 4px; box-shadow: 0 10px 24px rgba(8,29,49,.2); color: #202a34; min-width: 220px; padding: 7px; position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; }
 .profile-menu-email { border-bottom: 1px solid #d9e0e7; display: grid; gap: 4px; padding: 8px 9px 10px; }
 .profile-menu-email span { color: #687581; font-size: 9px; }
@@ -45,4 +42,8 @@
 .category-submenu { border-left: 1px solid #cbd9ea; margin: 2px 0 6px 17px; padding-left: 8px; }
 .category-drawer .category-submenu a { font-size: 12px; gap: 8px; justify-content: flex-start; min-height: 32px; padding: 4px 8px; }
 .category-submenu a::before { background: #8ca5c2; border-radius: 50%; content: ''; flex: 0 0 4px; height: 4px; }
-@media (max-width: 600px) { .site-header-main { height: 58px; padding: 0 14px; } .header-brand-group, .header-actions { gap: 8px; } .brand { min-height: 34px; gap: 4px; padding: 3px 6px; } .brand-icon { font-size: 18px; } .brand-name { font-size: 12px; } .brand-subtitle { font-size: 8px; } .header-login-link, .header-icon-button { height: 36px; width: 36px; } }
+@media (max-width: 400px) {
+  .site-header-main { gap: 4px; padding: 0 8px; }
+  .header-search-bar input { font-size: 12px; padding: 0 6px; }
+  .header-search-bar button { flex-shrink: 0; width: 32px; }
+}

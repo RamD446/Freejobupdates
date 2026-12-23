@@ -4,10 +4,6 @@
 }
 
 .detail-wrap { margin: 0 auto; max-width: 1240px; padding: 18px 22px 40px; }
-.breadcrumbs { align-items: center; background: #354fa7; border-radius: 0; color: #fff; display: flex; flex-wrap: wrap; font-size: 13px; font-weight: 600; gap: 6px; margin-bottom: 12px; min-width: 0; padding: 10px 12px; }
-.breadcrumbs a { color: #fff; text-decoration: none; }
-.breadcrumbs a:hover { text-decoration: underline; }
-.breadcrumb-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .detail-grid { align-items: start; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) 300px; }
 .detail-sidebar { min-width: 0; }
 .sidebar-status { background: #fff; border: 1px solid #e1e8f4; color: #35435c; font-size: 13px; margin: 0; padding: 12px; }
@@ -15,12 +11,16 @@
 .detail-main { background: #fff; border: 1px solid #e1e8f4; border-radius: 0; box-shadow: 0 12px 32px rgba(34, 55, 102, .07); min-width: 0; }
 .detail-main { overflow: hidden; padding: 18px; }
 
-.detail-heading { align-items: center; background: #fce7f3; border: 1px solid #f9a8d4; border-radius: 0; display: flex; gap: 10px; padding: 10px 12px; }
+.detail-heading { align-items: stretch; background: #fce7f3; border: 1px solid #f9a8d4; border-radius: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; }
 .eyebrow { color: #4c5f9b; font-size: 12px; font-weight: 750; letter-spacing: .08em; margin: 0 0 8px; }
 .detail-heading h1 { color: #4a1435; flex: 1 1 auto; font-size: clamp(16px, 1.5vw, 20px); font-weight: 750; letter-spacing: -.025em; line-height: 1.2; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.detail-heading-top { align-items: flex-start; display: flex; gap: 8px; }
+.detail-publication { color: #4a1435; font-size: 12px; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
+.detail-publication i { margin-right: 5px; }
 .detail-share-status { color: #35435c; font-size: 13px; margin: 8px 0 0; }
-.detail-heading-actions { display: flex; flex: 0 0 auto; gap: 6px; }
-.icon-button, .detail-whatsapp-link { align-items: center; border-radius: 8px; display: inline-flex; font: inherit; font-size: 16px; height: 40px; justify-content: center; padding: 0; text-decoration: none; width: 40px; }
+.detail-heading-actions { display: flex; flex-shrink: 0; gap: 6px; justify-content: flex-end; margin-left: auto; }
+.icon-button, .detail-whatsapp-link { align-items: center; border-radius: 8px; display: inline-flex; font: inherit; font-size: 13px; gap: 6px; justify-content: center; min-height: 40px; padding: 0 10px; text-decoration: none; }
+.detail-heading-actions i { font-size: 16px; }
 .icon-button { background: #3159a8; border: 1px solid #3159a8; color: #fff; cursor: pointer; }
 .detail-whatsapp-link { background: #147d52; border: 1px solid #147d52; color: #fff; }
 .icon-button:hover { background: #234681; }
@@ -54,9 +54,8 @@
 .job-glance-table tbody th { background: #fff; font-size: 12px; width: 25%; }
 .job-glance-table tbody tr:nth-child(even) th, .job-glance-table tbody tr:nth-child(even) td { background: #edf6ff; }
 .important-links-section { border-bottom: 1px solid #e8edf5; padding: 16px 0; }
-.job-glance-table thead th, .important-links-table thead th, .publication-table thead th { background: #4058b8; color: #fff; letter-spacing: .04em; text-align: center; }
+.job-glance-table thead th, .important-links-table thead th { background: #4058b8; color: #fff; letter-spacing: .04em; text-align: center; }
 .important-links-table a { color: #3159bc; font-weight: 700; }
-.publication-card { margin: 12px 0; }
 .job-video { aspect-ratio: 16 / 9; border: 0; border-radius: 12px; display: block; margin-top: 10px; width: 100%; }
 
 .primary-link { color: #3159bc; font-size: 14px; font-weight: 700; text-decoration: none; }
@@ -73,9 +72,7 @@
   .detail-grid { grid-template-columns: minmax(0, 1fr); }
   .detail-main { padding: 12px; }
   .detail-heading { padding: 8px 10px; }
-  .breadcrumbs { flex-wrap: nowrap; }
-  .breadcrumbs > :not(.breadcrumb-title) { flex-shrink: 0; }
-  .breadcrumbs > :nth-child(3) { max-width: 35%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .breadcrumb-title { flex: 1 1 auto; min-width: 0; }
+  .detail-heading-actions { gap: 4px; }
+  .detail-heading-actions .icon-button, .detail-heading-actions .detail-whatsapp-link { font-size: 11px; gap: 4px; padding: 0 6px; }
   .info-table th, .info-table td { font-size: 13px; padding: 8px; }
 }

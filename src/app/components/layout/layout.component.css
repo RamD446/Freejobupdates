@@ -59,6 +59,30 @@
     line-height: 1;
   }
 
+  .mobile-home i {
+    color: #93c5fd;
+  }
+
+  .mobile-walk-ins i {
+    color: #fbbf24;
+  }
+
+  .mobile-government-jobs i {
+    color: #c4b5fd;
+  }
+
+  .mobile-search i {
+    color: #67e8f9;
+  }
+
+  .mobile-job-alerts i {
+    color: #25d366;
+  }
+
+  .mobile-youtube i {
+    color: #ff5555;
+  }
+
   .mobile-bottom-nav a:focus-visible {
     outline: 2px solid #fff;
     outline-offset: -2px;

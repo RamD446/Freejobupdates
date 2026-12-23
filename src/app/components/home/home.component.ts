@@ -128,7 +128,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   get listingHeading(): string {
     if (this.appliedQuery) return 'Search results';
     if (this.activeCategory) return this.activeCategory.label;
-    return this.filter;
+    return this.filter === 'All jobs' ? 'All latest notifications' : this.filter;
   }
 
   applySearch(): void {

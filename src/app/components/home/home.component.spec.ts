@@ -102,7 +102,7 @@ describe('Home category routes', () => {
   it('shows the current listing heading in the card header', async () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, heading] of [
-      ['/', 'All jobs'],
+      ['/', 'All latest notifications'],
       ['/latest-notifications', 'Current Openings'],
       ['/jobcategories/current-openings', 'Current Openings'],
       ['/?q=Analyst', 'Search results']
@@ -163,22 +163,14 @@ describe('Home category routes', () => {
     expect(component.appliedQuery).toBe('Analyst');
   });
 
-  it('searches from the home form and preserves other query parameters', async () => {
+  it('filters from the search query parameter', async () => {
     const harness = await RouterTestingHarness.create();
-    const component = await harness.navigateByUrl('/?extra=keep', HomeComponent);
+    const component = await harness.navigateByUrl('/?extra=keep&q=Analyst', HomeComponent);
     await harness.fixture.whenStable();
     component.loading = false;
     component.jobs = [currentJob, careerJob];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
-
-    const input = harness.routeNativeElement!.querySelector('input#job-search') as HTMLInputElement;
-    input.value = ' Analyst ';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    harness.routeNativeElement!.querySelector('form.home-search-bar')!
-      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await harness.fixture.whenStable();
-
     expect(TestBed.inject(Router).url).toBe('/?extra=keep&q=Analyst');
     expect(component.filteredJobs.map((job) => job.id)).toEqual(['current']);
   });
@@ -203,7 +195,7 @@ describe('Home category routes', () => {
     }
   });
 
-  it('places search and social links above Top 6 and the job listings', async () => {
+  it('places Top 6 above the job listings without the removed home action cards', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -212,20 +204,13 @@ describe('Home category routes', () => {
     harness.detectChanges();
 
     const column = harness.routeNativeElement!.querySelector('.jobs-column')!;
-    expect(column.querySelector('.top-jobs-heading')?.textContent?.trim()).toBe('Trending Notifications');
-    expect(column.querySelector('.trending-icon')?.getAttribute('aria-hidden')).toBe('true');
-    expect([...column.children].map((element) => element.classList[0]))
-      .toEqual(['home-actions', 'top-jobs-section', 'job-listings-card']);
-    expect([...column.querySelector('.home-actions')!.children].map((element) => element.classList[0]))
-      .toEqual(['search-bar', 'home-social-links']);
-    const whatsapp = column.querySelector<HTMLAnchorElement>('.whatsapp-follow-card')!;
-    expect(whatsapp.textContent?.trim()).toBe('Join job group');
-    expect(whatsapp.getAttribute('href')).toBe('https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p');
-    expect(whatsapp.querySelector('.bi-whatsapp')?.getAttribute('aria-hidden')).toBe('true');
-    const youtube = column.querySelector<HTMLAnchorElement>('.youtube-videos-link')!;
-    expect(youtube.textContent?.trim()).toBe('Watch job videos');
-    expect(youtube.getAttribute('href')).toBe('https://www.youtube.com/@TheIQPower03');
-    expect(youtube.querySelector('.bi-youtube')?.getAttribute('aria-hidden')).toBe('true');
+    expect(column.querySelector('.top-jobs-section')?.getAttribute('aria-label')).toBe('Trending Notifications');
+    expect(column.querySelector('.top-jobs-section h2')).toBeNull();
+    const sidebar = harness.routeNativeElement!.querySelector('app-job-sidebar')!;
+    expect(sidebar.nextElementSibling?.matches('app-about-free-job-card')).toBe(true);
+    expect(sidebar.nextElementSibling?.querySelector('.about-free-job-card')).not.toBeNull();
+    expect(column.querySelector('.home-actions')).toBeNull();
+    expect(column.querySelector('.home-social-links')).toBeNull();
   });
 
   it('shows compact job links with the same details as recent walk-ins', async () => {
@@ -287,37 +272,17 @@ describe('Home category routes', () => {
     harness.detectChanges();
     const walkIns = harness.routeNativeElement?.querySelector('#walk-ins');
     expect(walkIns?.querySelectorAll('.sidebar-job')).toHaveLength(1);
-    expect(walkIns?.querySelector('.side-link')).not.toBeNull();
+    expect(walkIns?.querySelector('.side-section-footer')).toBeNull();
     const current = harness.routeNativeElement?.querySelector('#current-openings');
     expect([...harness.routeNativeElement!.querySelectorAll('.jobs-sidebar > section')].map((section) => section.id))
       .toEqual(['expiring-jobs', 'walk-ins', 'current-openings']);
-    for (const [card, heading, title, button] of [
-      [current, 'Recent government jobs', currentJob.title, 'More current openings'],
-      [walkIns, 'Recent walk-ins', walkInJob.title, 'More walk-in jobs']
+    for (const [card, heading, title] of [
+      [current, 'Recent government jobs', currentJob.title],
+      [walkIns, 'Recent walk-ins', walkInJob.title]
     ] as const) {
       expect(card?.querySelector(':scope > h2')?.textContent?.trim()).toBe(heading);
       expect(card?.querySelector(':scope > .side-section-body .sidebar-job strong')?.textContent?.trim()).toBe(title);
-      expect(card?.querySelector(':scope > footer a')?.getAttribute('aria-label')).toBe(button);
-    }
-  });
-
-  it('preserves search when navigating from sidebar category links', async () => {
-    const harness = await RouterTestingHarness.create();
-    const component = await harness.navigateByUrl('/?q=Analyst', HomeComponent);
-    component.loading = false;
-    component.jobs = [currentJob, walkInJob];
-    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
-    harness.detectChanges();
-
-    const link = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('#walk-ins .side-link')!;
-    expect(link.getAttribute('href')).toBe('/jobcategories/recent-walk-ins?q=Analyst');
-    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    try {
-      link.click();
-      await harness.fixture.whenStable();
-      expect(TestBed.inject(Router).url).toBe('/jobcategories/recent-walk-ins?q=Analyst');
-    } finally {
-      scroll.mockRestore();
+      expect(card?.querySelector(':scope > footer')).toBeNull();
     }
   });
 
@@ -383,6 +348,7 @@ describe('Home category routes', () => {
         + (card.querySelector('.top-job-title-last-word')?.textContent || '');
       expect(title.trim()).toBe(`Featured job ${index + 1}`);
       expect(card.getAttribute('href')).toBe(`/article/featured-job-${index + 1}?id=featured-${index + 1}`);
+      expect(card.querySelector('.bi-chevron-right')).toBeNull();
     });
     expect(cards.map((card) => card.querySelector('.job-post-count')?.textContent?.trim()))
       .toEqual(['200 Posts', '1 Post', undefined, undefined, '50 Posts', '1000 Posts']);

@@ -16,4 +16,20 @@ describe('Mobile navigation', () => {
     expect(link.rel).toContain('noopener');
     expect(link.getAttribute('aria-label')).toBe('Follow job alerts on WhatsApp');
   });
+
+  it('places the YouTube follow link next to job alerts', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LayoutComponent],
+      providers: [provideRouter([])]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(LayoutComponent);
+    fixture.detectChanges();
+    const alerts = fixture.nativeElement.querySelector('.mobile-job-alerts') as HTMLAnchorElement;
+    const link = alerts.nextElementSibling as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('https://www.youtube.com/@TheIQPower03');
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+    expect(link.getAttribute('aria-label')).toBe('Follow us on YouTube');
+    expect(link.querySelector('.bi-youtube')).not.toBeNull();
+  });
 });

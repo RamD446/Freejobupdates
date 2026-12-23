@@ -3,20 +3,23 @@
   <div class="portal-content"><ng-content></ng-content></div>
   <app-footer></app-footer>
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" aria-label="Home">
+    <a class="mobile-home" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" aria-label="Home">
       <i class="bi bi-house-door" aria-hidden="true"></i><span>Home</span>
     </a>
-    <a routerLink="/jobcategories/recent-walk-ins" routerLinkActive="active" aria-label="Walk-in jobs">
+    <a class="mobile-walk-ins" routerLink="/jobcategories/recent-walk-ins" routerLinkActive="active" aria-label="Walk-in jobs">
       <i class="bi bi-person-walking" aria-hidden="true"></i><span>Walk-ins</span>
     </a>
-    <a routerLink="/latest-notifications" routerLinkActive="active" aria-label="Government jobs">
+    <a class="mobile-government-jobs" routerLink="/latest-notifications" routerLinkActive="active" aria-label="Government jobs">
       <i class="bi bi-bank" aria-hidden="true"></i><span>Govt Jobs</span>
     </a>
-    <a routerLink="/" aria-label="Search jobs" (click)="focusSearch()">
+    <a class="mobile-search" routerLink="/" aria-label="Search jobs" (click)="focusSearch()">
       <i class="bi bi-search" aria-hidden="true"></i><span>Search</span>
     </a>
     <a class="mobile-job-alerts" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noopener noreferrer" aria-label="Follow job alerts on WhatsApp">
       <i class="bi bi-whatsapp" aria-hidden="true"></i><span>Job alerts</span>
+    </a>
+    <a class="mobile-youtube" href="https://www.youtube.com/@TheIQPower03" target="_blank" rel="noopener noreferrer" aria-label="Follow us on YouTube">
+      <i class="bi bi-youtube" aria-hidden="true"></i><span>Follow</span>
     </a>
   </nav>
 </div>

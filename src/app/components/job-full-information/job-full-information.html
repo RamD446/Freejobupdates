@@ -1,11 +1,15 @@
 <main class="detail-wrap" *ngIf="!loading && job as currentJob; else detailLoading">
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a routerLink="/">All jobs</a><span>/</span><span>{{ currentJob.jobType || 'Job details' }}</span><span>/</span><span class="breadcrumb-title">{{ currentJob.title }}</span></nav>
-
   <div class="detail-grid">
     <article class="detail-main">
       <header class="detail-heading">
-        <h1>{{ currentJob.title }}</h1>
-        <div class="detail-heading-actions"><button class="icon-button" type="button" title="Share job" aria-label="Share job" (click)="shareJob()"><i class="bi bi-share" aria-hidden="true"></i></button><a class="detail-whatsapp-link" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noopener noreferrer" title="Follow job alerts on WhatsApp" aria-label="Follow job alerts on WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a></div>
+        <div class="detail-heading-top">
+          <h1>{{ currentJob.title }}</h1>
+          <div class="detail-heading-actions"><button class="icon-button" type="button" title="Share job" aria-label="Share job" (click)="shareJob()"><span>Share</span><i class="bi bi-share" aria-hidden="true"></i></button><a class="detail-whatsapp-link" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noopener noreferrer" title="Follow job alerts on WhatsApp" aria-label="Follow job alerts on WhatsApp"><span>Follow</span><i class="bi bi-whatsapp" aria-hidden="true"></i></a></div>
+        </div>
+        <div class="detail-publication">
+          <div><i class="bi bi-calendar-event-fill" aria-hidden="true"></i><span class="visually-hidden">Created date: </span><time [attr.datetime]="currentJob.createdDate || null">{{ displayDate(currentJob.createdDate) }}</time></div>
+          <div *ngIf="currentJob.createdBy"><i class="bi bi-person-fill" aria-hidden="true"></i><span class="visually-hidden">Posted by: </span>{{ currentJob.createdBy }}</div>
+        </div>
       </header>
       <p *ngIf="shareMessage" class="detail-share-status" role="status" aria-live="polite">{{ shareMessage }}</p>
 
@@ -21,15 +25,6 @@
             <tr *ngIf="currentJob.companyOfficialUrl"><th scope="row">Official URL</th><td><a [href]="currentJob.companyOfficialUrl" target="_blank" rel="noopener noreferrer">Click here</a></td></tr>
             <tr *ngIf="currentJob.otherLink"><th scope="row">Apply URL</th><td><a [href]="currentJob.otherLink" target="_blank" rel="noopener noreferrer">Click here</a></td></tr>
             <tr *ngIf="currentJob.applyPdfLink"><th scope="row">PDF URL</th><td><a [href]="currentJob.applyPdfLink" target="_blank" rel="noopener noreferrer">Click here</a></td></tr>
-          </tbody>
-        </table>
-      </section>
-      <section class="publication-card">
-        <table class="info-table publication-table" aria-label="Publication details">
-          <thead><tr><th colspan="2">PUBLICATION DETAILS</th></tr></thead>
-          <tbody>
-            <tr *ngIf="currentJob.createdBy"><th scope="row">Published by</th><td>{{ currentJob.createdBy }}</td></tr>
-            <tr><th scope="row">Created date</th><td><time [attr.datetime]="currentJob.createdDate || null">{{ displayDate(currentJob.createdDate) }}</time></td></tr>
           </tbody>
         </table>
       </section>

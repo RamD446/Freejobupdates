@@ -1,6 +1,8 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '../../../config/firebase.config';
 import {
@@ -10,7 +12,7 @@ import {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
@@ -20,7 +22,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isSignedIn = false;
   userEmail = '';
   profileOpen = false;
+  query = '';
   private stopAuth: (() => void) | null = null;
+  private routerSubscription: Subscription | null = null;
   readonly categoryRoutePrefix = CATEGORY_ROUTE_PREFIX;
 
   jobTypesOpen = false;
@@ -29,9 +33,17 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly jobTypeFilters = JOB_TYPE_FILTERS;
   readonly experienceJobFilters = EXPERIENCE_JOB_FILTERS;
 
-  constructor(private cdr: ChangeDetectorRef, private hostElement: ElementRef<HTMLElement>) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private hostElement: ElementRef<HTMLElement>,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
+    this.syncQueryFromUrl();
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) this.syncQueryFromUrl();
+    });
     this.stopAuth = onAuthStateChanged(auth, (user) => {
       this.isSignedIn = Boolean(user);
       this.userEmail = user?.email || '';
@@ -43,6 +55,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopAuth?.();
+    this.routerSubscription?.unsubscribe();
+  }
+
+  get isHomePage(): boolean {
+    return (this.router.parseUrl(this.router.url).root.children['primary']?.segments.length ?? 0) === 0;
+  }
+
+  private syncQueryFromUrl(): void {
+    this.cdr.markForCheck();
+    const queryStart = this.router.url.indexOf('?');
+    if (queryStart < 0) {
+      this.query = '';
+      return;
+    }
+    this.query = new URLSearchParams(this.router.url.slice(queryStart + 1)).get('q') || '';
+  }
+
+  applySearch(): void {
+    const currentUrl = this.router.url.split('?')[0];
+    const search = this.query.trim();
+    void this.router.navigateByUrl(search ? `${currentUrl}?q=${encodeURIComponent(search)}` : currentUrl);
   }
 
   toggleCategories(): void {

@@ -36,8 +36,8 @@ end date (or single walk-in date) in the next seven calendar days, including
 today, ordered by nearest deadline in the visitor's local time zone.
 Job details use `/article/<job-title>?id=<job-id>` URLs and fetch the selected
 job by ID. The same three job sidebar cards appear on the right, or below the
-details on mobile. The job title shares a row with compact share and WhatsApp
-icons. Existing ID-based job URLs remain supported.
+details on mobile. The job title is followed by the created date, publisher,
+and share and WhatsApp follow controls. Existing ID-based job URLs remain supported.
 Text and highlight colors selected in the full-notification editor appear on job details.
 
 The header menu and footer Quick links show All latest notifications, an
@@ -49,7 +49,7 @@ types. Official Career Links and footer Publisher sign in remain available.
 The drawer scrolls to keep all links accessible on mobile.
 The header stays at the top of the viewport when scrolling in either direction.
 Internal footer links also scroll to the top, including links to the current page.
-The fixed mobile navigation includes a Job alerts link to the WhatsApp channel.
+The fixed mobile navigation includes Job alerts on WhatsApp and a YouTube follow link.
 
 The publisher dashboard shows 50 published jobs per page, with Previous/Next
 controls, a View link to each job's details, and Copy job and Share actions.

@@ -32,7 +32,7 @@ describe('Header category menu', () => {
     const button = element.querySelector<HTMLButtonElement>('.header-menu-button')!;
     const home = button.nextElementSibling as HTMLAnchorElement;
     expect(home.getAttribute('aria-label')).toBe('Free Job Updates home');
-    expect(home.querySelector('img')?.getAttribute('src')).toBe('assets/images/logo.png');
+    expect(home.querySelector('img')?.getAttribute('src')).toBe('favicon.ico');
     expect(home.getAttribute('href')).toBe('/');
     expect(home.nextElementSibling?.classList.contains('header-search-bar')).toBe(true);
     expect(home.nextElementSibling?.nextElementSibling?.classList.contains('header-account')).toBe(true);

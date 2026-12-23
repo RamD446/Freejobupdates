@@ -17,7 +17,7 @@ describe('Mobile navigation', () => {
     expect(link.getAttribute('aria-label')).toBe('Follow job alerts on WhatsApp');
   });
 
-  it('places the YouTube follow link next to job alerts', async () => {
+  it('groups the WhatsApp and YouTube links under one Follow update label', async () => {
     await TestBed.configureTestingModule({
       imports: [LayoutComponent],
       providers: [provideRouter([])]
@@ -26,6 +26,9 @@ describe('Mobile navigation', () => {
     fixture.detectChanges();
     const alerts = fixture.nativeElement.querySelector('.mobile-job-alerts') as HTMLAnchorElement;
     const link = alerts.nextElementSibling as HTMLAnchorElement;
+    const group = alerts.closest('.mobile-alert-group') as HTMLElement;
+    expect(group.querySelectorAll('span')).toHaveLength(1);
+    expect(group.querySelector('span')?.textContent).toBe('Follow update');
     expect(link.getAttribute('href')).toBe('https://www.youtube.com/@TheIQPower03');
     expect(link.target).toBe('_blank');
     expect(link.rel).toContain('noopener');

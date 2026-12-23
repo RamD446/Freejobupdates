@@ -49,7 +49,7 @@ types. Official Career Links and footer Publisher sign in remain available.
 The drawer scrolls to keep all links accessible on mobile.
 The header stays at the top of the viewport when scrolling in either direction.
 Internal footer links also scroll to the top, including links to the current page.
-The fixed mobile navigation includes Job alerts on WhatsApp and a YouTube follow link.
+The fixed mobile navigation groups WhatsApp and YouTube links under Follow update.
 
 The publisher dashboard shows 50 published jobs per page, with Previous/Next
 controls, a View link to each job's details, and Copy job and Share actions.

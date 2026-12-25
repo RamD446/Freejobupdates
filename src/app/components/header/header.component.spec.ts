@@ -32,14 +32,17 @@ describe('Header category menu', () => {
     const button = element.querySelector<HTMLButtonElement>('.header-menu-button')!;
     const home = button.nextElementSibling as HTMLAnchorElement;
     expect(home.getAttribute('aria-label')).toBe('Free Job Updates home');
-    expect(home.querySelector('img')?.getAttribute('src')).toBe('favicon.ico');
+    expect([...home.querySelectorAll('span')].map((word) => word.textContent)).toEqual(['Free', 'Job Alerts']);
+    expect(home.querySelector('img')).toBeNull();
     expect(home.getAttribute('href')).toBe('/');
     expect(home.nextElementSibling?.classList.contains('header-search-bar')).toBe(true);
     expect(home.nextElementSibling?.nextElementSibling?.classList.contains('header-account')).toBe(true);
+    expect(element.querySelector('.header-login-link')).toBeNull();
     button.click();
     fixture.detectChanges();
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(element.querySelector('.category-drawer')?.classList.contains('open')).toBe(true);
+    expect(element.querySelector('.category-drawer nav a[routerLink="/login"]')).toBeNull();
   });
 
   it('shows a header search control', () => {

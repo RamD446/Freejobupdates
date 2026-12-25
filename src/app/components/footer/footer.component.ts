@@ -21,6 +21,7 @@ export class FooterComponent implements OnInit, OnDestroy {
   readonly jobTypeFilters = JOB_TYPE_FILTERS;
   readonly experienceJobFilters = EXPERIENCE_JOB_FILTERS;
   readonly whatsappUrl = 'https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p';
+  readonly youtubeUrl = 'https://www.youtube.com/@TheIQPower03';
   installPrompt: InstallPromptEvent | null = null;
   installMessage = '';
 

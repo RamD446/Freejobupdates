@@ -1,7 +1,7 @@
 <main class="admin-page" *ngIf="!authLoading && user; else loginView">
   <section class="admin-wrap">
     <header class="admin-heading"><div><p class="eyebrow">PUBLISHER WORKSPACE:</p><p [title]="user.email || ''">Signed in as <strong>{{ user.email }}</strong></p></div><button class="secondary-button" type="button" (click)="logout()">Sign out</button></header>
-    <nav class="admin-tabs" aria-label="Dashboard sections"><button type="button" [class.active]="activeTab === 'jobs'" [attr.aria-current]="activeTab === 'jobs' ? 'page' : null" (click)="activeTab = 'jobs'">Jobs</button><button type="button" [class.active]="activeTab === 'topJobs'" [attr.aria-current]="activeTab === 'topJobs' ? 'page' : null" (click)="activeTab = 'topJobs'">Top 6 Jobs</button><button type="button" [class.active]="activeTab === 'careerLinks'" [attr.aria-current]="activeTab === 'careerLinks' ? 'page' : null" (click)="activeTab = 'careerLinks'">Official Career Links</button><button type="button" [class.active]="activeTab === 'prompts'" [attr.aria-current]="activeTab === 'prompts' ? 'page' : null" (click)="activeTab = 'prompts'">Prompts</button></nav>
+    <nav class="admin-tabs" aria-label="Dashboard sections"><button type="button" [class.active]="activeTab === 'jobs'" [attr.aria-current]="activeTab === 'jobs' ? 'page' : null" (click)="activeTab = 'jobs'">Jobs</button><button type="button" [class.active]="activeTab === 'topJobs'" [attr.aria-current]="activeTab === 'topJobs' ? 'page' : null" (click)="activeTab = 'topJobs'">Top 6 Jobs</button><button type="button" [class.active]="activeTab === 'careerLinks'" [attr.aria-current]="activeTab === 'careerLinks' ? 'page' : null" (click)="activeTab = 'careerLinks'">Official Career Links</button><button type="button" [class.active]="activeTab === 'prompts'" [attr.aria-current]="activeTab === 'prompts' ? 'page' : null" (click)="activeTab = 'prompts'">Prompts</button><button type="button" [class.active]="activeTab === 'qrCode'" [attr.aria-current]="activeTab === 'qrCode' ? 'page' : null" (click)="activeTab = 'qrCode'">QR Code Generator</button></nav>
     <ng-container *ngIf="activeTab === 'jobs'">
     <div class="admin-summary"><strong>{{ jobs.length }}</strong><span>published listings</span><i></i><span>Manage Free Job Updates listings</span></div>
     <div class="admin-toolbar"><div class="admin-controls"><label class="visually-hidden" for="admin-search">Search jobs</label><input id="admin-search" [(ngModel)]="search" (ngModelChange)="page = 1" placeholder="Search title or company"><label class="visually-hidden" for="admin-type">Filter by job type</label><select id="admin-type" [(ngModel)]="filter" (ngModelChange)="page = 1"><option>All job types</option><option *ngFor="let type of jobTypes">{{ type }}</option></select></div><div class="admin-actions"><label class="secondary-button import-button"><span *ngIf="importing" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>{{ importing ? 'Importing...' : 'Import XLS' }}<input type="file" accept=".xls,.xlsx" (change)="importJobs($event)" [disabled]="importing || deletingAllJobs"></label><button class="secondary-button" type="button" (click)="exportJobs()">Export XLSX</button><button class="btn btn-outline-danger" type="button" (click)="requestDeleteAllJobs($event)" [disabled]="isLoading || deletingAllJobs || saving || importing || !jobs.length">Delete all jobs</button><button class="primary-button" type="button" (click)="startCreate()" [disabled]="deletingAllJobs">+ Create job</button></div></div>
@@ -54,6 +54,7 @@
       </ng-container>
     </ng-template>
     <ng-template #promptsView>
+      <ng-container *ngIf="activeTab === 'prompts'; else qrCodeView">
       <div class="admin-toolbar career-toolbar"><div class="admin-table-heading"><h2>Prompts</h2><span>{{ prompts.length }} prompts</span></div><button class="primary-button" type="button" (click)="startCreatePrompt()">+ Create prompt</button></div>
       <div *ngIf="prompts.length; else noPrompts" class="prompt-table-scroll">
         <table class="prompt-table">
@@ -62,7 +63,9 @@
         </table>
       </div>
       <ng-template #noPrompts><div class="state-panel">No prompts yet.</div></ng-template>
+      </ng-container>
     </ng-template>
+    <ng-template #qrCodeView><app-qr-code-generator></app-qr-code-generator></ng-template>
   </section>
 
   <div *ngIf="viewedPrompt as prompt" class="job-modal-layer">

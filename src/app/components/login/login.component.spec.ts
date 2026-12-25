@@ -107,6 +107,20 @@ describe('LoginComponent job editor', () => {
     return fixture;
   }
 
+  it('opens the QR generator tab without showing prompts or job listings', async () => {
+    const fixture = await createJobList(0);
+    const element = fixture.nativeElement as HTMLElement;
+    const tab = [...element.querySelectorAll<HTMLButtonElement>('.admin-tabs button')]
+      .find((button) => button.textContent === 'QR Code Generator')!;
+    tab.click();
+    fixture.detectChanges();
+    expect(tab.getAttribute('aria-current')).toBe('page');
+    expect(element.querySelector('app-qr-code-generator')).not.toBeNull();
+    expect(element.querySelector('.prompt-table')).toBeNull();
+    expect(element.textContent).not.toContain('No prompts yet.');
+    expect(element.querySelector('.admin-job-list')).toBeNull();
+  });
+
   it('creates and edits prompts with a plain-text description', async () => {
     const fixture = await createJobList(0);
     const component = fixture.componentInstance;

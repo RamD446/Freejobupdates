@@ -14,6 +14,7 @@ import { youtubeEmbedUrl } from '../../utils/youtube';
 import { shareJobMessage } from '../../utils/job-share';
 import { validWalkInRange } from '../../utils/walk-in-date';
 import { jobInformationRows, jobPlainText } from '../../utils/job-information';
+import { QrCodeGeneratorComponent } from './qr-code-generator.component';
 
 interface CareerLink {
   id: string;
@@ -61,7 +62,7 @@ function emptyDraft(): Job {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TiptapEditorComponent, CompanyImageComponent, PageLoaderComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TiptapEditorComponent, CompanyImageComponent, PageLoaderComponent, QrCodeGeneratorComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
@@ -74,7 +75,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   loginError = '';
   jobs: Job[] = [];
   careerLinks: CareerLink[] = [];
-  activeTab: 'jobs' | 'careerLinks' | 'topJobs' | 'prompts' = 'jobs';
+  activeTab: 'jobs' | 'careerLinks' | 'topJobs' | 'prompts' | 'qrCode' = 'jobs';
   prompts: SavedPrompt[] = [];
   promptDraft = { name: '', description: '' };
   editingPromptId: string | null = null;

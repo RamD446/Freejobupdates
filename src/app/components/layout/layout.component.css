@@ -55,39 +55,6 @@
     text-decoration: none;
   }
 
-  .mobile-alert-group {
-    align-items: center;
-    color: #fff;
-    display: flex;
-    flex: 0 0 88px;
-    flex-direction: column;
-    font-size: 10px;
-    font-weight: 600;
-    justify-content: center;
-    line-height: 1;
-    min-height: 44px;
-    white-space: nowrap;
-  }
-
-  .mobile-alert-links {
-    align-items: flex-start;
-    display: flex;
-    height: 30px;
-  }
-
-  .mobile-alert-links a {
-    align-items: center;
-    border-radius: 6px;
-    box-sizing: border-box;
-    display: flex;
-    height: 44px;
-    justify-content: center;
-    padding-bottom: 10px;
-    position: relative;
-    top: -2px;
-    width: 44px;
-  }
-
   .mobile-bottom-nav a i {
     font-size: 16px;
     line-height: 1;
@@ -118,12 +85,16 @@
 
   .mobile-job-alerts i {
     color: #25d366;
-    transform: translateX(5px);
   }
 
   .mobile-youtube i {
     color: #ff5555;
-    transform: translateX(-5px);
+  }
+
+  .mobile-bottom-nav > .mobile-job-alerts,
+  .mobile-bottom-nav > .mobile-youtube {
+    font-size: 9px;
+    white-space: nowrap;
   }
 
   .mobile-bottom-nav a:focus-visible {

@@ -3,14 +3,14 @@
     <button class="header-icon-button header-menu-button" type="button" (click)="toggleCategories()" aria-label="Browse job categories" [attr.aria-expanded]="categoriesOpen">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
-    <a class="header-home-link" routerLink="/" aria-label="Free Job Updates home" (click)="closeMenus()"><img src="favicon.ico" alt="" width="36" height="36"></a>
+    <a class="header-home-link" routerLink="/" aria-label="Free Job Updates home" (click)="closeMenus()"><span class="brand-free">Free</span> <span class="brand-job-alerts">Job Alerts</span></a>
     <form *ngIf="isHomePage" class="header-search-bar" (ngSubmit)="applySearch()">
       <label class="visually-hidden" for="header-job-search">Search jobs and companies</label>
       <input id="header-job-search" type="search" name="q" [(ngModel)]="query" placeholder="Search jobs">
       <button type="submit" aria-label="Search jobs"><i class="bi bi-search" aria-hidden="true"></i></button>
     </form>
     <div *ngIf="!authLoading" class="header-account">
-        <ng-container *ngIf="isSignedIn; else loginLink">
+        <ng-container *ngIf="isSignedIn">
           <button class="header-icon-button" type="button" aria-label="Open profile menu" [attr.aria-expanded]="profileOpen" aria-haspopup="menu" (click)="toggleProfile()"><i class="bi bi-person-circle" aria-hidden="true"></i></button>
           <div *ngIf="profileOpen" class="profile-menu" role="menu">
             <div class="profile-menu-email"><span>Signed in as</span><strong>{{ userEmail }}</strong></div>
@@ -18,7 +18,6 @@
             <button type="button" role="menuitem" (click)="signOutFromHeader()"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sign out</button>
           </div>
         </ng-container>
-        <ng-template #loginLink><a class="header-login-link" routerLink="/login" aria-label="Login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i></a></ng-template>
     </div>
   </div>
 

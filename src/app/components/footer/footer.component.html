@@ -19,9 +19,9 @@
         </details>
         <a [routerLink]="['/', categoryRoutePrefix, 'recent-walk-ins']" (click)="scrollToTop($event)">Recent walk-ins</a>
         <a routerLink="/official-career-links" (click)="scrollToTop($event)">Official Career Links</a>
-        <a routerLink="/login" (click)="scrollToTop($event)">Publisher sign in</a>
+        <a class="footer-admin-login" routerLink="/login" (click)="scrollToTop($event)"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Admin Login</a>
       </section>
-      <section><h2 class="footer-title">Contact & actions</h2><a [href]="whatsappUrl" target="_blank" rel="noreferrer"><i class="bi bi-whatsapp"></i> Job alerts on WhatsApp</a><div class="footer-install-wrap"><button class="footer-install-button" type="button" (click)="installApp()"><i class="bi bi-download" aria-hidden="true"></i>Download app</button><span *ngIf="installMessage" class="footer-install-message" role="status">{{ installMessage }}</span></div></section>
+      <section><h2 class="footer-title">Follow updates</h2><a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer" aria-label="Job alerts on WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>Job Alerts</span></a><a [href]="youtubeUrl" target="_blank" rel="noopener noreferrer" aria-label="Videos on YouTube"><i class="bi bi-youtube" aria-hidden="true"></i><span>Videos</span></a><div class="footer-install-wrap"><button class="footer-install-button" type="button" (click)="installApp()"><i class="bi bi-download" aria-hidden="true"></i>Download app</button><span *ngIf="installMessage" class="footer-install-message" role="status">{{ installMessage }}</span></div></section>
     </div>
     <div class="footer-bottom"><span>© 2026 Free Job Updates. All rights reserved.</span><span>Latest Jobs. Free Alerts. Better Careers.</span></div>
   </div>

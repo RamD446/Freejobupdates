@@ -53,6 +53,10 @@ The fixed mobile navigation groups WhatsApp and YouTube links under Follow updat
 
 The publisher dashboard shows 50 published jobs per page, with Previous/Next
 controls, a View link to each job's details, and Copy job and Share actions.
+The QR Code Generator tab accepts a complete HTTP or HTTPS URL and generates
+only a QR code, with a preview and SVG download. Scanning with a phone camera
+or Google Lens offers the entered URL to open. Changing the URL clears the
+previous preview; invalid or overly long URLs show an error.
 Delete all jobs requires confirmation and permanently removes every job, including
 filtered-out jobs, and clears the Top 6 selection.
 The Prompts tab lets publishers create, view, edit, delete, and copy plain-text prompt

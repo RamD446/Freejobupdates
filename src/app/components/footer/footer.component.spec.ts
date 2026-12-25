@@ -23,6 +23,29 @@ describe('Footer navigation', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it('shows separate WhatsApp job alerts and YouTube videos links', () => {
+    const fixture = TestBed.createComponent(FooterComponent);
+    fixture.detectChanges();
+    const links = fixture.nativeElement.querySelectorAll('.footer-grid section:last-child > a');
+    const whatsappLink = links[0] as HTMLAnchorElement;
+    const youtubeLink = links[1] as HTMLAnchorElement;
+    expect(whatsappLink.textContent?.trim()).toBe('Job Alerts');
+    expect(whatsappLink.href).toBe('https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p');
+    expect(whatsappLink.querySelector('.bi-whatsapp')).not.toBeNull();
+    expect(youtubeLink.textContent?.trim()).toBe('Videos');
+    expect(youtubeLink.href).toBe('https://www.youtube.com/@TheIQPower03');
+    expect(youtubeLink.querySelector('.bi-youtube')).not.toBeNull();
+  });
+
+  it('shows an Admin Login button linking to the login page', () => {
+    const fixture = TestBed.createComponent(FooterComponent);
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('.footer-admin-login') as HTMLAnchorElement;
+    expect(link.textContent?.trim()).toBe('Admin Login');
+    expect(link.getAttribute('href')).toBe('/login');
+    expect(link.querySelector('.bi-box-arrow-in-right')).not.toBeNull();
+  });
+
   it('navigates and scrolls to the top for every internal footer link, including the current page', async () => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const fixture = TestBed.createComponent(FooterComponent);

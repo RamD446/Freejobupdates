@@ -92,7 +92,7 @@
   .home-social-links .youtube-videos-link:hover { background: #981313; }
   .home-social-links i { align-items: center; background: rgba(255, 255, 255, .16); border-radius: 5px; display: inline-flex; flex: 0 0 18px; font-size: 12px; height: 18px; justify-content: center; }
   .home-social-links span { display: inline; line-height: 1.2; overflow-wrap: anywhere; }
-  .top-jobs-grid { grid-template-columns: minmax(0, 1fr); }
+  .top-jobs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .top-jobs-section { margin-bottom: 10px; }
   .top-job-link { font-size: 12px; line-height: 1.25; margin-bottom: 0; padding: 5px 8px; }
   .top-job-link strong { font-size: 12px; line-height: inherit; }

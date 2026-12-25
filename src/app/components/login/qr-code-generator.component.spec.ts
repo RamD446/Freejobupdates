@@ -45,8 +45,9 @@ describe('QR Code Generator', () => {
     expect(scanSvg(component.imageUrl)).toBe(component.url.trim());
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('img')?.getAttribute('src')).toBe(component.imageUrl);
-    expect(element.querySelector('a[download]')?.getAttribute('href')).toBe(component.imageUrl);
-    expect(element.querySelector('a[download]')?.getAttribute('download')).toBe('qr-code.svg');
+    expect(element.querySelector('a[download]')?.getAttribute('href')).toBe(component.downloadUrl);
+    expect(component.downloadUrl).toMatch(/^data:image\/png;base64,iVBORw0KGgo/);
+    expect(element.querySelector('a[download]')?.getAttribute('download')).toBe('qr-code.png');
     await fixture.whenStable();
     const input = element.querySelector<HTMLInputElement>('input')!;
     input.value = 'https://example.com/changed';
@@ -55,6 +56,7 @@ describe('QR Code Generator', () => {
     fixture.detectChanges();
     expect(element.querySelector('img')).toBeNull();
     expect(element.querySelector('a[download]')).toBeNull();
+    expect(component.downloadUrl).toBe('');
   });
 
   it.each(['', 'not a URL', 'example.com', 'javascript:alert(1)', 'ftp://example.com', 'https:example.com'])(

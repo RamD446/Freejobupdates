@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { toString } from 'qrcode';
+import { toDataURL, toString } from 'qrcode';
 
 @Component({
   selector: 'app-qr-code-generator',
@@ -24,7 +24,7 @@ import { toString } from 'qrcode';
       <p id="qr-error" class="qr-error" role="alert">{{ error }}</p>
       <div *ngIf="imageUrl" class="qr-result">
         <img [src]="imageUrl" alt="QR code for the destination URL" width="320" height="320">
-        <a class="qr-download" [href]="imageUrl" download="qr-code.svg">Download QR Code</a>
+        <a class="qr-download" [href]="downloadUrl" download="qr-code.png">Download QR Code</a>
       </div>
     </section>
   `,
@@ -47,6 +47,7 @@ export class QrCodeGeneratorComponent {
   url = '';
   destinationUrl = '';
   imageUrl = '';
+  downloadUrl = '';
   error = '';
   generating = false;
 
@@ -55,6 +56,7 @@ export class QrCodeGeneratorComponent {
   clearResult(): void {
     this.destinationUrl = '';
     this.imageUrl = '';
+    this.downloadUrl = '';
     this.error = '';
   }
 
@@ -74,8 +76,13 @@ export class QrCodeGeneratorComponent {
 
     this.generating = true;
     try {
-      const svg = await toString(destination, { type: 'svg', errorCorrectionLevel: 'M', margin: 4, width: 320 });
+      const options = { errorCorrectionLevel: 'M' as const, margin: 4, width: 320 };
+      const [svg, png] = await Promise.all([
+        toString(destination, { ...options, type: 'svg' }),
+        toDataURL(destination, options)
+      ]);
       this.imageUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      this.downloadUrl = png;
       this.destinationUrl = destination;
     } catch {
       this.error = 'Unable to generate the QR code. Try a shorter URL.';
